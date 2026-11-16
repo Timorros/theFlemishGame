@@ -1,4 +1,3 @@
-
 ; define ppu registers
 PPU_CTRL = $2000
 PPU_MASK = $2001

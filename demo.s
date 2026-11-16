@@ -1,5 +1,7 @@
+.include "nesLib.s"
+
 .segment "HEADER"
-  ; .byte "NES", $1A      ; iNES header identifier
+  ;.byte "NES", $1A      ; iNES header identifier
   .byte $4E, $45, $53, $1A
   .byte 2               ; 2x 16KB PRG code
   .byte 1               ; 1x  8KB CHR data
@@ -27,13 +29,13 @@ reset:
   ldx #$ff 	; Set up stack
   txs		;  .
   inx		; now X = 0
-  stx $2000	; disable NMI
-  stx $2001 	; disable rendering
-  stx $4010 	; disable DMC IRQs
+  stx PPU_CTRL	; disable NMI
+  stx PPU_MASK 	; disable rendering
+  stx APU_DM_CONTROL 	; disable DMC IRQs
 
 ;; first wait for vblank to make sure PPU is ready
 vblankwait1:
-  bit $2002
+  bit PPU_STATUS
   bpl vblankwait1
 
 clear_memory:
@@ -51,62 +53,55 @@ clear_memory:
 
 ;; second wait for vblank, PPU is ready after this
 vblankwait2:
-  bit $2002
+  bit PPU_STATUS
   bpl vblankwait2
 
 main:
 load_palettes:
-  lda $2002
+  lda PPU_STATUS
   lda #$3f
-  sta $2006
+  sta PPU_VRAM_ADDR2
   lda #$00
-  sta $2006
-  ldx #$00
+  sta PPU_VRAM_ADDR2
 
+  ldx #$00
 @loop:
   lda palettes, x
-  sta $2007
+  sta PPU_VRAM_IO
   inx
   cpx #$20
   bne @loop
 
 enable_rendering:
   lda #%10000000	; Enable NMI
-  sta $2000
+  sta PPU_CTRL
   lda #%00010000	; Enable Sprites
-  sta $2001
+  sta PPU_MASK
 
 forever:
-    lda $4016
-    beq looop
-  jmp forever
+  jmp forever          ; NMI does the work
 
 nmi:
-  ldx #$00 	; Set SPR-RAM address to 0
-  stx $2003
-@loop:	lda hello, x 	; Load the hello message into SPR-RAM
-  sta $2004
+  ldx #$00
+  stx PPU_SPRRAM_ADDR
+@loop:
+  lda sprites, x
+  sta PPU_SPRRAMIO
   inx
-  cpx #$1c
+  cpx #(sprites_end - sprites)   ; count computed automatically
   bne @loop
   rti
 
-looop:
-    lda 0
-    sta $2004
-    inx
-    cpx #$1c
-    bne looop
-    rti
+sprites:
+  ;     Y    tile attr  X     OAM entries
+  .byte $60, $00, $00, $9e      ; should be letter e, but doesn't show for some reason
+  .byte $6c, $01, $00, $6c      ; should be filled square, but doesn't show for some reason
+  .byte $6c, $02, $00, $76      ; player
+  .byte $6c, $03, $00, $80      ; L
+  .byte $6c, $03, $00, $8A      ; L
+  .byte $6c, $04, $00, $94      ; O
+sprites_end:
 
-hello:
-  .byte $00, $00, $00, $00 	; Why do I need these here?
-  .byte $00, $00, $00, $00
-  .byte $6c, $00, $00, $6c
-  .byte $6c, $01, $00, $76
-  .byte $6c, $02, $00, $80
-  .byte $6c, $02, $00, $8A
-  .byte $6c, $03, $00, $94
 
 palettes:
   ; Background Palette
@@ -116,23 +111,13 @@ palettes:
   .byte $0f, $00, $00, $00
 
   ; Sprite Palette
-  .byte $0f, $20, $00, $00
-  .byte $0f, $00, $00, $00
-  .byte $0f, $00, $00, $00
-  .byte $0f, $00, $00, $00
+  .byte $0f, $11, $31, $00    ;color palette p1, key
+  .byte $0f, $14, $00, $00    ;color palette p2
+  .byte $0f, $16, $00, $00    ;color palette p3
+  .byte $0f, $19, $00, $00    ;color palette p4
 
 ; Character memory
 .segment "CHARS"
-  .byte %11000011	; H (00)
-  .byte %11000011
-  .byte %11000011
-  .byte %11111111
-  .byte %11111111
-  .byte %11000011
-  .byte %11000011
-  .byte %11000011
-  .byte $00, $00, $00, $00, $00, $00, $00, $00
-
   .byte %11111111	; E (01)
   .byte %11111111
   .byte %11000000
@@ -142,6 +127,19 @@ palettes:
   .byte %11111111
   .byte %11111111
   .byte $00, $00, $00, $00, $00, $00, $00, $00
+
+  .byte %11111111	; character
+  .byte %11111111
+  .byte %11111111
+  .byte %11111111
+  .byte %11111111
+  .byte %11111111
+  .byte %11111111
+  .byte %11111111
+  .byte $00, $00, $00, $00, $00, $00, $00, $00
+  
+  .byte $00,$38,$10,$54,$38,$10,$6C,$00,$10,$00,$28,$00,$00,$00,$00,$00 ; player character
+
 
   .byte %11000000	; L (02)
   .byte %11000000
