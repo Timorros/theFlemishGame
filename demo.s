@@ -33,6 +33,8 @@ reset:
   stx PPU_MASK 	; disable rendering
   stx APU_DM_CONTROL 	; disable DMC IRQs
 
+
+
 ;; first wait for vblank to make sure PPU is ready
 vblankwait1:
   bit PPU_STATUS
@@ -64,6 +66,11 @@ load_palettes:
   lda #$00
   sta PPU_VRAM_ADDR2
 
+  lda #$60
+  sta PLAYER1_POSy
+  lda #$6c
+  sta PLAYER1_POSX
+
   ldx #$00
 @loop:
   lda palettes, x
@@ -90,13 +97,25 @@ nmi:
   inx
   cpx #(sprites_end - sprites)   ; count computed automatically
   bne @loop
+drawPlayers:
+  ldy #$00
+  lda PLAYER1_POSy
+  sta PPU_SPRRAMIO
+  lda #$02
+  sta PPU_SPRRAMIO
+  lda #$00
+  sta PPU_SPRRAMIO
+  iny
+  lda PLAYER1_POSX
+  sta PPU_SPRRAMIO
   rti
+
 
 sprites:
   ;     Y    tile attr  X     OAM entries
   .byte $60, $00, $00, $9e      ; should be letter e, but doesn't show for some reason
   .byte $6c, $01, $00, $6c      ; should be filled square, but doesn't show for some reason
-  .byte $6c, $02, $00, $76      ; player
+  ;.byte $6c, $02, $00, $6c      ; player
   .byte $6c, $03, $00, $80      ; L
   .byte $6c, $03, $00, $8A      ; L
   .byte $6c, $04, $00, $94      ; O
