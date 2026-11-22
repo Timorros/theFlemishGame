@@ -22,9 +22,9 @@
 .proc clear_nametable ; clear current screen
  	lda PPU_STATUS ; reset address latch
  	lda #$20 ; set PPU address to $2000
- 	sta PPU_VRAM_ADDRESS2
+ 	sta PPU_ADDR
  	lda #$00
- 	sta PPU_VRAM_ADDRESS2
+ 	sta PPU_ADDR
 
  	; empty nametable
  	lda #0

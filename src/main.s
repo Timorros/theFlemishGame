@@ -5,8 +5,11 @@
 .include "helpers/nmi-vblank.s"
 .include "helpers/ppu.s"
 
-.include "../assets/palletes.s"
+.include "game/maze.s"
+.include "game/maze_render.s"
 
+.include "../assets/palletes.s"
+;.include "../assets/maze_data.s"
 ;**************************************************************
 ; Main application logic section includes the game loop
 ;**************************************************************
@@ -22,23 +25,11 @@
 
     ; clear 1st name table
     jsr clear_nametable
-
-    lda PPU_STATUS
-    lda #$20
-    sta PPU_VRAM_ADDRESS2
-    lda #$8A
-    sta PPU_VRAM_ADDRESS2
-    ldx #0
-  textloop:
-    lda welcome_txt, x
-    sta PPU_VRAM_IO
-    inx
-    cmp #0
-    beq :+
-    jmp textloop
-    :
-    ; get the screen to render
+    ; draw maze
+    jsr draw_maze
+    ; update ppu
  	  jsr ppu_update
+
   mainloop:
     lda nmi_ready
     cmp #0
