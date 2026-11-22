@@ -7,44 +7,43 @@ TILE_EXIT = $30
 
 .segment "ZEROPAGE"
 
-maze_ptr: .res 2
-maze_ppu: .res 2 ; huidig nametable-adres van de rij
-maze_row: .res 1
-maze_col: .res 1
+maze_ptr: .res 2 ; pointer naar huide cel van maze_layout (2 bytes)
+maze_ppu: .res 2 ; nametable-adres van de huidige rij (raster scherm)
+maze_row: .res 1 ; teller voor row
+maze_col: .res 1 ; teller voor kollom
 
 .segment "CODE"
-; draw_maze: tekent maze_layout in nametable 0
-; LET OP: renderen moet uit staan (of je moet in vBlank zitten) als je deze aanroept.
-; Een volledige maze past niet in een vBlank, dus roep eerst ppu_off aan
-; (bij het opstarten staat renderen al uit).
 .proc draw_maze
 
     ; Pointer naar het begin van maze_layout
-    lda #<maze_layout
+    ;maze_layout is 16 bit address, om dit te saven in maze_ptr (2 byte) eerst opsplisten met low en highbyte
+    ;maze_ptr bevat nu huidige cell
+    lda #<maze_layout ; geeft low byte van het addres
     sta maze_ptr
-    lda #>maze_layout
+    lda #>maze_layout ; geeft high byte van het addres
     sta maze_ptr+1
 
+    ; ook splitsen in twee weer, huidige rij van het grid in je gameview
+    ; gwn de juiste cell al selecteren om later de data (tile) er na toe te schrijven in de nametable
     lda #<NAME_TABLE_0_ADDRESS
     sta maze_ppu
     lda #>NAME_TABLE_0_ADDRESS
     sta maze_ppu+1
 
-    ; Begin bij rij 0
+    ; Begin bij rij 0 
     lda #$00
     sta maze_row
 
-row_loop:
+row_loop: ; per rij spring je naar hier terug
     ; Stel PPU-adres in voor begin van de rij
-    bit PPU_STATUS
+    bit PPU_STATUS ; zodat ppu weet om high en lowbyte uit elkaar te halen, ppu weet dat eerstvolgende PPU_ADDR write een highbyte zal zijn
 
+    ;ppu address instellen  
     lda maze_ppu+1
     sta PPU_ADDR     ; high byte eerst
     lda maze_ppu
     sta PPU_ADDR      ; dan low byte
 
-    lda #>NAME_TABLE_0_ADDRESS
-    sta PPU_SCROLL
 
     ; Begin bij kolom 0
     lda #$00
@@ -52,11 +51,12 @@ row_loop:
 
 col_loop:
 
-    ; Lees logische maze-cel
+    ; Lees maze-cel (de huidige cel uit maze_layout) en telt y er bij op
     ldy #$00
     lda (maze_ptr),y
 
-    ; Bepaal grafische tile
+    ; Bepaal grafische tile, indien reg A waarde gelijk is, dan branchen naar die label om juiste tile te tekenen.
+    ;elke blok laadt corresponding tile-ID() in A
     cmp #MAZE_FLOOR
     beq draw_floor
 
@@ -89,40 +89,39 @@ draw_exit:
     lda #TILE_EXIT
 
 write_tile:
-
     ; Schrijf grafische tile naar PPU
     sta PPU_VRAM_IO
 
-    ; Verhoog maze-pointer
+    ; Verhoog maze-pointer (cel uit maze_layout) zodat je volgende cel leest 
     inc maze_ptr
-    bne pointer_ok
+    bne pointer_ok ; safety measure als lowbuyte over $FF loopt, highbyte moet dan ook omhoog
     inc maze_ptr+1
 
 pointer_ok:
 
-    ; Volgende kolom
+    ; tell een collum erbij en check als je aan mazewidth zit, zoniet spring je terug naar col_loop en teken je volgende kollom
     inc maze_col
 
     lda maze_col
     cmp #MAZE_WIDTH
     bne col_loop
 
-    ; Rij klaar: nametable-adres + 32 (16-bit optelling)
+    ; Rij klaar: select volgende rij door nametable-adres plus 32 te doen (rij van nametable is 32 tiles breed)
     lda maze_ppu
     clc
     adc #32
     sta maze_ppu
     bcc high_ok
+    ; bij rij 7, want low-byte is dan vol, highbyte plus 1!
     inc maze_ppu+1
 
 high_ok:
-    ; Volgende rij
     inc maze_row
-
     lda maze_row
-    cmp #MAZE_HEIGHT
+
+    cmp #MAZE_HEIGHT; check als de current rijhoogte gelijk is aan MAZE_HEIGHT, indien niet gelijk terug naar row_loop en teken volgende rij
     bne row_loop
 
-    rts
+    rts ; alle rijen getekend!
 
 .endproc
