@@ -6,7 +6,7 @@
   .byte $00, $00        ; horizontal mirroring, mapper 0
 
 .segment "TILES"
-.incbin "../../assets/example.chr" ; copy binary file
+.incbin "../../assets/tileSet2311.chr" ; copy binary file
 
 .segment "VECTORS"
   ;; When an NMI happens (once per frame if enabled) the label nmi:
