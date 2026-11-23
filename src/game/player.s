@@ -7,18 +7,28 @@
     pha
     tya
     pha
+
+    lda #$01                ;push sprite indexes in reverse order on stack to be used later
+    pha
+    lda #$01        ;p3
+    pha
+    lda #$01        ;p2
+    pha
+    lda #$01        ;p1
+    pha
+
     ldy #$00
 @iter:
     lda PLAYER1_POSy, y
-    sta PPU_SPRRAMIO      ;load y pos
-    lda #$02
-    sta PPU_SPRRAMIO      ;load sprite
+    sta PPU_SPRRAM_IO      ;load y pos
+    pla
+    sta PPU_SPRRAM_IO      ;load sprite
     tya
     lsr a
-    sta PPU_SPRRAMIO      ;load collor palette
+    sta PPU_SPRRAM_IO      ;load collor palette
     iny
     lda PLAYER1_POSy, y
-    sta PPU_SPRRAMIO      ;load x pos
+    sta PPU_SPRRAM_IO      ;load x pos
     cpy #7
     iny
     bne @iter

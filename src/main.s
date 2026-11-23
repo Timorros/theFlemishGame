@@ -7,6 +7,7 @@
 
 .include "game/maze.s"
 .include "game/maze_render.s"
+.include "game/player.s"
 
 .include "../assets/palletes.s"
 ;.include "../assets/maze_data.s"
