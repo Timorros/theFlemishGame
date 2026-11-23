@@ -123,6 +123,7 @@ palettes:
 
 ; Character memory
 .segment "CHARS"
+
   .byte %11000011	; H (00)
   .byte %11000011
   .byte %11000011
@@ -162,3 +163,36 @@ palettes:
   .byte %11100111
   .byte %01111110
   .byte $00, $00, $00, $00, $00, $00, $00, $00
+
+
+.init_timer
+  ; 60.098 Hz * 60 seconden = 3605 
+  TIMER_LO = #%0000 10101 ; low byte
+  TIMER_HI = #%0000 00111 ; high byte
+  TIMER_LOCATION = $2000 ; location hi followed by lo
+  lda TIMER_HI
+  sta TIMER_LOCATION
+  lda TIMER_LO
+  sta TIMER_LOCATION + 1
+
+.decrement_timer
+  TIMER_LOCATION = $2000 ; location hi followed by lo
+  lda TIMER_LOCATION ; Get high byte
+  cmp #$0000 ; Als byte 0 nul
+  beq DECREMENT_LOWBIT ; Als byte 0 nul
+  tax ; Copy A naar X register (idk hoe je A anders moe decrementen)
+  dex ; decrement X register
+  sta TIMER_LOCATION ; Store nieuwe locatie
+  DECREMENT_LOWBIT:
+    lda TIMER_LOCATION + 1 ; Get low byte
+    cmp #$0000
+    beq TIMER_DONE: ; Als het ook 0 nul is de timer klaar
+
+    tax
+    dex
+    sta 
+    TIMER_DONE:
+
+
+  ; retrieve 2 byte pair
+  ; dec by 1
