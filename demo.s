@@ -66,10 +66,26 @@ load_palettes:
   lda #$00
   sta PPU_VRAM_ADDR2
 
-  lda #$60
+initiate_players:
+  lda #$20
   sta PLAYER1_POSy
-  lda #$6c
+  lda #$20
   sta PLAYER1_POSX
+
+  lda #$20
+  sta PLAYER2_POSy
+  lda #$80
+  sta PLAYER2_POSX
+
+  lda #$80
+  sta PLAYER3_POSy
+  lda #$20
+  sta PLAYER3_POSX
+
+  lda #$80
+  sta PLAYER4_POSy
+  lda #$80
+  sta PLAYER4_POSX
 
   ldx #$00
 @loop:
@@ -97,17 +113,23 @@ nmi:
   inx
   cpx #(sprites_end - sprites)   ; count computed automatically
   bne @loop
+
 drawPlayers:
   ldy #$00
-  lda PLAYER1_POSy
-  sta PPU_SPRRAMIO
+@iter:
+  lda PLAYER1_POSy, y
+  sta PPU_SPRRAMIO      ;load y pos
   lda #$02
-  sta PPU_SPRRAMIO
-  lda #$00
-  sta PPU_SPRRAMIO
+  sta PPU_SPRRAMIO      ;load sprite
+  tya
+  lsr a
+  sta PPU_SPRRAMIO      ;load collor palette
   iny
-  lda PLAYER1_POSX
-  sta PPU_SPRRAMIO
+  lda PLAYER1_POSy, y
+  sta PPU_SPRRAMIO      ;load x pos
+  cpy #7
+  iny
+  bne @iter
   rti
 
 
@@ -116,9 +138,6 @@ sprites:
   .byte $60, $00, $00, $9e      ; should be letter e, but doesn't show for some reason
   .byte $6c, $01, $00, $6c      ; should be filled square, but doesn't show for some reason
   ;.byte $6c, $02, $00, $6c      ; player
-  .byte $6c, $03, $00, $80      ; L
-  .byte $6c, $03, $00, $8A      ; L
-  .byte $6c, $04, $00, $94      ; O
 sprites_end:
 
 
@@ -157,25 +176,4 @@ palettes:
   .byte %11111111
   .byte $00, $00, $00, $00, $00, $00, $00, $00
   
-  .byte $00,$38,$10,$54,$38,$10,$6C,$00,$10,$00,$28,$00,$00,$00,$00,$00 ; player character
-
-
-  .byte %11000000	; L (02)
-  .byte %11000000
-  .byte %11000000
-  .byte %11000000
-  .byte %11000000
-  .byte %11000000
-  .byte %11111111
-  .byte %11111111
-  .byte $00, $00, $00, $00, $00, $00, $00, $00
-
-  .byte %01111110	; O (03)
-  .byte %11100111
-  .byte %11000011
-  .byte %11000011
-  .byte %11000011
-  .byte %11000011
-  .byte %11100111
-  .byte %01111110
-  .byte $00, $00, $00, $00, $00, $00, $00, $00
+  .byte $3E,$71,$E0,$A0,$12,$5C,$3E,$7A,$00,$00,$0A,$00,$20,$01,$00,$00   ;player character
