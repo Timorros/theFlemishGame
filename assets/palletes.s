@@ -12,3 +12,4 @@ default_palette:
 
 welcome_txt:
 .byte 'W','E','L','C', 'O', 'M', 'E', 'E', 'E',0
+

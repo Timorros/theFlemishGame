@@ -34,8 +34,8 @@ cont_render:
 	sta PPU_CONTROL 
 	lda PPU_STATUS
 	lda #$3F ; set PPU address to $3F00
-	sta PPU_VRAM_ADDRESS2
-	stx PPU_VRAM_ADDRESS2
+	sta PPU_ADDR
+	stx PPU_ADDR
 	ldx #0 ; transfer the 32 bytes to VRAM
 
 loop: ; write alle 32 palette values naar vram
@@ -44,6 +44,15 @@ loop: ; write alle 32 palette values naar vram
   inx
   cpx #32
   bcc loop
+
+  ; scroll resetten (na ALLE PPU-schrijfacties) anders kan beeld verschuiven
+  lda PPU_STATUS        ; reset de write-latch
+  lda #0
+  sta PPU_SCROLL        ; X-scroll = 0
+  sta PPU_SCROLL        ; Y-scroll = 0
+  lda #%10001000
+  sta PPU_CONTROL       ; zet de basis-nametable (bit 0-1) terug op 0
+
 
   ; enable rendering
   lda #%00011110
