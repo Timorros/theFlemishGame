@@ -19,7 +19,7 @@
 
     ldy #$00
 @iter:
-    lda PLAYER1_POSy, y
+    lda PLAYER_DATA_1, y
     sta PPU_SPRRAM_IO      ;load y pos
     pla
     sta PPU_SPRRAM_IO      ;load sprite
@@ -27,7 +27,7 @@
     lsr a
     sta PPU_SPRRAM_IO      ;load collor palette
     iny
-    lda PLAYER1_POSy, y
+    lda PLAYER_DATA_1, y
     sta PPU_SPRRAM_IO      ;load x pos
     cpy #7
     iny

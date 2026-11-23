@@ -10,11 +10,31 @@
 	sta JOYPAD1
 	lda #0
 	sta JOYPAD1
+
 	; read 8 bytes from the interface at $4016
 	ldx #8
+	ldy JOYPAD1
+	jmp loop
+	sty PLAYER_DATA_1
+
+	ldx #8
+	ldy JOYPAD2
+	jmp loop
+	sty PLAYER_DATA_2
+
+	ldx #8
+	ldy JOYPAD1
+	jmp loop
+	sty PLAYER_DATA_3
+
+	ldx #8
+	ldy JOYPAD2
+	jmp loop
+	sty PLAYER_DATA_4
+	rts
 loop:
 	pha
-	lda JOYPAD1
+	tya
 	; combine low two bits and store in carry bit
 	and #%00000011
 	cmp #%00000001

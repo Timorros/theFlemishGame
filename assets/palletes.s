@@ -10,8 +10,8 @@ default_palette:
 ;sprite color palette
 .byte $0F,$11,$14,$16 ; p1, p2, p3
 .byte $0F,$19,$30,$3d ; p4, white, black
-.byte $0F,$00,$00,$00 ; sp2 teal
-.byte $0F,$00,$00,$00 ; sp3 marine
+.byte $0F,$00,$00,$00 ; 
+.byte $0F,$00,$00,$00 ;
 
 welcome_txt:
 .byte 'W','E','L','C', 'O', 'M', 'E', 'E', 'E',0
