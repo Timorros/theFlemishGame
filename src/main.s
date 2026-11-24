@@ -30,11 +30,12 @@
     jsr draw_maze
     ; update ppu
  	  jsr ppu_update
-
+    jsr initiate_players
   mainloop:
     lda nmi_ready
     cmp #0
     bne mainloop
+    jsr drawPlayers
     lda #1
     sta nmi_ready
     jmp mainloop

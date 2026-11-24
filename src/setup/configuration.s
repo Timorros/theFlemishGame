@@ -19,7 +19,11 @@
 ; 6502 Zero Page Memory (256 bytes)
 .segment "ZEROPAGE"
   nmi_ready: .res 1  ; flag for determining if we wanna allow to render display, .res => reserving 1 byte here in zeropage for nmi_ready
-  gamepad: .res 1 ; stores the result of reading the game controller
+  gamepad1: .res 1 ; stores the result of reading the game controller
+  gamepad2: .res 1 ; stores the result of reading the game controller
+  gamepad3: .res 1 ; stores the result of reading the game controller
+  gamepad4: .res 1 ; stores the result of reading the game controller
+  oamOffset: .res 1 ; offset used to get the next empty sprite memory location
   
 ; Sprite OAM Data area - copied to VRAM in NMI routine
 .segment "OAM"

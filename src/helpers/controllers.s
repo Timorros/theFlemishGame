@@ -14,22 +14,22 @@
 	; read 8 bytes from the interface at $4016
 	ldx #8
 	ldy JOYPAD1
-	jmp loop
+	jsr loop
 	sty PLAYER_DATA_1
 
 	ldx #8
 	ldy JOYPAD2
-	jmp loop
+	jsr loop
 	sty PLAYER_DATA_2
 
 	ldx #8
 	ldy JOYPAD1
-	jmp loop
+	jsr loop
 	sty PLAYER_DATA_3
 
 	ldx #8
 	ldy JOYPAD2
-	jmp loop
+	jsr loop
 	sty PLAYER_DATA_4
 	rts
 loop:
@@ -43,6 +43,6 @@ loop:
 	ror
 	dex
 	bne loop
-	sta gamepad
+	sta gamepad1
 	rts
 .endproc
