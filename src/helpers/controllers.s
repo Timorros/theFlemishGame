@@ -12,37 +12,41 @@
 	sta JOYPAD1
 
 	; read 8 bytes from the interface at $4016
-	ldx #8
-	ldy JOYPAD1
-	jsr loop
-	sty PLAYER_DATA_1
+	ldy 0
+	jsr readController
+	ldx #$02
+	sta PLAYER_DATA_1, x
 
-	ldx #8
-	ldy JOYPAD2
-	jsr loop
-	sty PLAYER_DATA_2
+	ldy 1
+	jsr readController
+	ldx #$02
+	sta PLAYER_DATA_2, x
 
-	ldx #8
-	ldy JOYPAD1
-	jsr loop
-	sty PLAYER_DATA_3
+	ldy 0
+	jsr readController
+	ldx #$02
+	sta PLAYER_DATA_3, x
 
-	ldx #8
-	ldy JOYPAD2
-	jsr loop
-	sty PLAYER_DATA_4
+	ldy 1
+	jsr readController
+	ldx #$02
+	sta PLAYER_DATA_4, x
 	rts
-loop:
+
+readController:
+	ldx #0
+	lda #0
+@loop:
 	pha
-	tya
+	lda JOYPAD1, y
 	; combine low two bits and store in carry bit
 	and #%00000011
 	cmp #%00000001
 	pla
 	; rotate carry into gamepad variable
 	ror
-	dex
-	bne loop
-	sta gamepad1
+	inx
+	cpx #$08
+	bne @loop
 	rts
 .endproc
