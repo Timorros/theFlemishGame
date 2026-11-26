@@ -3,7 +3,7 @@
   .byte $4E, $45, $53, $1A
   .byte 2               ; 2x 16KB PRG code
   .byte 1               ; 1x  8KB CHR data
-  .byte $00, $00        ; horizontal mirroring, mapper 0
+  .byte $00, $01        ; horizontal mirroring, mapper 0
 
 .segment "TILES"
 .incbin "../../assets/tileSet2311.chr" ; copy binary file
@@ -19,7 +19,14 @@
 ; 6502 Zero Page Memory (256 bytes)
 .segment "ZEROPAGE"
   nmi_ready: .res 1  ; flag for determining if we wanna allow to render display, .res => reserving 1 byte here in zeropage for nmi_ready
-  gamepad: .res 1 ; stores the result of reading the game controller
+  gamepad: .res 1 ; stores the result of reading the game controller.
+
+  game_state: .res 1 ; in welke state zitten we
+  gamepad_prev: .res 1 ; de gamepad van vorige frame
+  gamepad_new: .res 1 ; gamepad van deze frame
+
+  text_ptr: .res 2     ; ptr naar tekst
+  text_ppu: .res 2     ; plek in nametable waar we naartoe schrijven
   
 ; Sprite OAM Data area - copied to VRAM in NMI routine
 .segment "OAM"
