@@ -1,8 +1,5 @@
- ;*****************************************************************
 ; gamepad_poll: this reads the gamepad state into the variable labelled "gamepad"
-; This only reads the first gamepad, and also if DPCM samples are played they can
-; conflict with gamepad reading, which may give incorrect results.
-;*****************************************************************
+; only first gamecontroller??,
 .segment "CODE"
 .proc gamepad_poll
 	; strobe the gamepad to latch current button state
