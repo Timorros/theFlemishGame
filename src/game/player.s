@@ -1,34 +1,41 @@
 
 .proc initiate_players
-P1_POSX = $20
-P1_POSY = $20
+P1_POSX = 255
+P1_POSY = $31
 P2_POSX = $80
 P2_POSY = $20
 P3_POSX = $20
 P3_POSY = $80
 P4_POSX = $80
 P4_POSY = $80
-    ldy #$01
 
     lda #P1_POSY
     sta PLAYER_DATA_1
     lda #P1_POSX
-    sta PLAYER_DATA_1, y
+    sta PLAYER_DATA_1 + 1
+    lda #$00
+    sta PLAYER_DATA_1 + 2
     
     lda #P2_POSY
     sta PLAYER_DATA_2
     lda #P2_POSX
-    sta PLAYER_DATA_2, y
+    sta PLAYER_DATA_2 + 1
+    lda #$00
+    sta PLAYER_DATA_2 + 2
     
     lda #P3_POSY
     sta PLAYER_DATA_3
     lda #P3_POSX
-    sta PLAYER_DATA_3, y
+    sta PLAYER_DATA_3 + 1
+    lda #$00
+    sta PLAYER_DATA_3 + 2
     
     lda #P4_POSY
     sta PLAYER_DATA_4
     lda #P4_POSX
-    sta PLAYER_DATA_4, y
+    sta PLAYER_DATA_4 + 1
+    lda #$00
+    sta PLAYER_DATA_4 + 2
     rts
 .endproc
 
@@ -95,9 +102,80 @@ FACE_SPRITE = $0c
     sta oam, x      ;load x pos
     inx
     iny
-    iny         ;account controller input
+    iny             ;account controller input
     cpy #12
     bne @drawFace
+
+    rts
+.endproc
+
+.proc updatePlayers
+    walkSpeed = $01
+
+    ldy #$00
+    @loop:
+    lda PLAYER_DATA_1 + 2, y
+    tax
+    and #%00000001          ;button A
+    beq :+
+
+    :txa
+    and #%00000010         ;button B
+    beq :+
+
+    :txa
+    and #%00000100         ;button SELECT
+    beq :+
+
+    :txa
+    and #%00001000         ;button START
+    beq :+
+
+    :txa
+    and #%00010000         ;button UP
+    beq :+
+    tax
+    lda PLAYER_DATA_1, y
+    sec
+    sbc #walkSpeed
+    sta PLAYER_DATA_1, y
+    txa
+
+    :txa
+    and #%00100000         ;button DOWN
+    beq :+
+    tax
+    lda #walkSpeed
+    clc
+    adc PLAYER_DATA_1, y
+    sta PLAYER_DATA_1, y
+    txa
+
+    :txa
+    and #%01000000         ;button LEFT
+    beq :+
+    tax
+    lda PLAYER_DATA_1 + 1, y
+    sec
+    sbc #walkSpeed
+    sta PLAYER_DATA_1 + 1, y
+    txa
+
+    :txa
+    and #%10000000         ;button RIGHT
+    beq :+
+    tax
+    lda #walkSpeed
+    clc
+    adc PLAYER_DATA_1 + 1, y
+    sta PLAYER_DATA_1 + 1, y
+    txa
+
+    :iny
+    iny
+    iny
+    cpy #12
+    bne @loop
 
     rts
 .endproc

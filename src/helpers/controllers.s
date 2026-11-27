@@ -12,22 +12,22 @@
 	sta JOYPAD1
 
 	; read 8 bytes from the interface at $4016
-	ldy 0
+	ldy #0
 	jsr readController
 	ldx #$02
 	sta PLAYER_DATA_1, x
 
-	ldy 1
+	ldy #1
 	jsr readController
 	ldx #$02
 	sta PLAYER_DATA_2, x
 
-	ldy 0
+	ldy #0
 	jsr readController
 	ldx #$02
 	sta PLAYER_DATA_3, x
 
-	ldy 1
+	ldy #1
 	jsr readController
 	ldx #$02
 	sta PLAYER_DATA_4, x

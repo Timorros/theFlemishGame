@@ -36,6 +36,7 @@
     cmp #0
     bne mainloop
     jsr gamepad_poll
+    jsr updatePlayers
     jsr drawPlayers
     lda #1
     sta nmi_ready
