@@ -12,7 +12,8 @@ STATE_GAME_WON= 3
 	jsr ppu_off ; renderen uit, zodat we veilig naar de PPU kunnen schrijven
 	jsr clear_nametable
 	jsr draw_maze
-	; TODO: speler terug op de startpositie zetten
+	; TODO: V speler terug op de startpositie zetten
+	jsr initiate_players	;zet de players op vaste plaats declared in player.s
 	; TODO: timer/score/enz. resetten
 	lda #STATE_PLAYING
 	sta game_state
