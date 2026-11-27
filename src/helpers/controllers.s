@@ -47,3 +47,15 @@ readController:
 	bne @loop
 	rts
 .endproc
+
+.proc gamepad_poll_new
+	lda gamepad ; huidige stand
+	sta gamepad_prev ;; bewaar die als vorige frame
+	jsr gamepad_poll ; lees nieuwe state van controller
+	lda gamepad_prev ;
+	eor #$FF ; keer alle bits om, 1 = knop nie ingedrukt
+	and gamepad ; wel ingedrukt
+	; gamepad_new heeft enkel dus de eerste frame z'n bits aan van de ingedrukt knop!!!! dan weer uit...
+	sta gamepad_new ; bit enkel aan bij nieuwe druk
+	rts
+.endproc

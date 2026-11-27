@@ -27,6 +27,7 @@
     jsr initiate_players
   mainloop:
     jsr run_state         ; update de huidige game state
+    jsr gamepad_poll_new  ;gamepad read van arthur  
     jsr gamepad_poll      ;lees de 4 gamepads
     jsr updatePlayers     ;gebruikt gamepad data om te bewegen
     jsr drawPlayers       ;beweegt player sprites

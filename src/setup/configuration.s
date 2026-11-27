@@ -21,6 +21,10 @@
   nmi_ready: .res 1  ; flag for determining if we wanna allow to render display, .res => reserving 1 byte here in zeropage for nmi_ready
   oamOffset: .res 1 ; offset used to get the next empty sprite memory location.
 
+  game_state: .res 1 ; in welke state zitten we
+  gamepad_prev: .res 1 ; de gamepad van vorige frame
+  gamepad_new: .res 1 ; gamepad van deze frame
+
   text_ptr: .res 2     ; ptr naar tekst
   text_ppu: .res 2     ; plek in nametable waar we naartoe schrijven
   
