@@ -5,11 +5,14 @@
 .include "helpers/nmi-vblank.s"
 .include "helpers/ppu.s"
 
+.include "game/maze.s"
+.include "game/maze_render.s"
+.include "game/game_state.s"
+.include "game/pause_menu.s"
+.include "game/player.s"
+
 .include "../assets/palletes.s"
 
-;**************************************************************
-; Main application logic section includes the game loop
-;**************************************************************
 .segment "CODE"
 .proc main
   ldx #0
@@ -20,31 +23,14 @@
     cpx #32
     bcc paletteloop
 
-    ; clear 1st name table
-    jsr clear_nametable
-
-    lda PPU_STATUS
-    lda #$20
-    sta PPU_VRAM_ADDRESS2
-    lda #$8A
-    sta PPU_VRAM_ADDRESS2
-    ldx #0
-  textloop:
-    lda welcome_txt, x
-    sta PPU_VRAM_IO
-    inx
-    cmp #0
-    beq :+
-    jmp textloop
-    :
-    ; get the screen to render
- 	  jsr ppu_update
+    jsr start_new_game
   mainloop:
-    lda nmi_ready
-    cmp #0
-    bne mainloop
-    lda #1
-    sta nmi_ready
+    jsr run_state         ; update de huidige game state
+    jsr gamepad_poll_new  ;gamepad read van arthur  
+    jsr gamepad_poll      ;lees de 4 gamepads
+    jsr updatePlayers     ;gebruikt gamepad data om te bewegen
+    jsr drawPlayers       ;tekent player sprites
+    jsr ppu_update        ; wacht op NMI en zet renderen weer aan
     jmp mainloop
 .endproc
 
