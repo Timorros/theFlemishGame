@@ -47,3 +47,4 @@
     sta nmi_ready
     jmp mainloop
 .endproc
+
