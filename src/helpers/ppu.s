@@ -47,8 +47,8 @@
  	rts
  .endproc
  
- ; NT_ADDR(rij, kolom): nametable-adres van een tile in nametable 0 calculaten
-.define NT_ADDR(row, col) (NAME_TABLE_0_ADDRESS + (row) * 32 + (col))
+ ; NAMETABLE_ADDR(rij, kolom): nametable-adres van een tile in nametable 0 calculaten
+.define NAMETABLE_ADDR(row, col) (NAME_TABLE_0_ADDRESS + (row) * 32 + (col))
 
 ; DRAW_TEXT adres, label: zet text_ptr/text_ppu goed en roept draw_text aan
 ; voorbeeld: DRAW_TEXT NT_ADDR(12, 13), txt_paused
