@@ -9,6 +9,7 @@
 .include "game/maze_render.s"
 .include "game/game_state.s"
 .include "game/pause_menu.s"
+.include "game/player.s"
 
 .include "../assets/palletes.s"
 
@@ -23,10 +24,12 @@
     bcc paletteloop
 
     jsr start_new_game
-
   mainloop:
-    jsr gamepad_poll_new ; lees de controller (gamepad en gamepad_new)
-    jsr run_state        ; update de huidige game state
-    jsr ppu_update       ; wacht op NMI en zet renderen weer aan
+    jsr run_state         ; update de huidige game state
+    jsr gamepad_poll_new  ;gamepad read van arthur  
+    jsr gamepad_poll      ;lees de 4 gamepads
+    jsr updatePlayers     ;gebruikt gamepad data om te bewegen
+    jsr drawPlayers       ;tekent player sprites
+    jsr ppu_update        ; wacht op NMI en zet renderen weer aan
     jmp mainloop
 .endproc
