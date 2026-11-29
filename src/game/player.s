@@ -1,13 +1,14 @@
-
+.segment "CODE"
 .proc initiate_players
-P1_POSX = 255
-P1_POSY = $31
-P2_POSX = $80
-P2_POSY = $20
-P3_POSX = $20
-P3_POSY = $80
-P4_POSX = $80
-P4_POSY = $80
+; de positie relatief tot de nametable, een tile verspringt per 8
+P1_POSX = $08
+P1_POSY = $0F
+P2_POSX = $F0
+P2_POSY = $0F
+P3_POSX = $08
+P3_POSY = $D7
+P4_POSX = $F0
+P4_POSY = $D7
 
     lda #P1_POSY
     sta PLAYER_DATA_1
@@ -40,11 +41,11 @@ P4_POSY = $80
 .endproc
 
 .proc drawPlayers
-HOOD_SPRITE1 = $01
-HOOD_SPRITE2 = $02
-HOOD_SPRITE3 = $03
-HOOD_SPRITE4 = $01
-FACE_SPRITE = $0c
+HOOD_SPRITE1 = $D0
+HOOD_SPRITE2 = $E0
+HOOD_SPRITE3 = $F0
+HOOD_SPRITE4 = $D0
+FACE_SPRITE = $C0
 
     lda #HOOD_SPRITE4                ;push sprite indexes in reverse order on stack to be used later
     pha

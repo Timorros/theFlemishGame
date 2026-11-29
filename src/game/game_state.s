@@ -26,18 +26,16 @@ STATE_GAME_WON= 3
 	; vind welke state de huidige is om bijhorende code uit te voeren
 	cmp #STATE_START_MENU
 	bne not_start_menu ; indien gamestate!= STATE_START_MENU (naar volgende vergelijking)
-	jmp state_start_menu ; (de state-routine eindigt met rts en keert terug naar mainloop)
+	jmp state_start_menu ; in start_menu.s
 not_start_menu:
 	cmp #STATE_PLAYING
 	bne not_playing
 	jmp state_playing
 not_playing:
-
 	cmp #STATE_PAUSED
 	bne not_paused
 	jmp state_paused
 not_paused:
-
 	cmp #STATE_GAME_WON
 	bne not_game_won
 	jmp state_game_won
@@ -49,17 +47,18 @@ not_game_won:
 ; In: A = nieuwe state (STATE_xxx)
 .proc change_state
 	sta game_state ; A blijft behouden na een sta, dus we kunnen er nog mee vergelijken
-
+	cmp #STATE_START_MENU
+	bne not_start_menu
+	jmp enter_start_menu ; in start_menu.s
+not_start_menu:
 	cmp #STATE_PAUSED
 	bne not_paused
 	jmp enter_paused ; in pause_menu.s
 not_paused:
-
 	cmp #STATE_PLAYING
 	bne not_playing
 	jmp enter_playing
 not_playing:
-
 	; START_MENU en GAME_WON hebben nog geen enter-actie
 	rts
 .endproc
@@ -74,7 +73,9 @@ not_playing:
 	lda #STATE_PAUSED
 	jmp change_state ; change_state keert zelf terug naar mainloop
 not_pause_pressed:
-
+; game logica
+	jsr updatePlayers ; spelers bewegen
+	jsr drawPlayers   ; sprites in OAM zetten
 	rts
 .endproc
 
@@ -87,16 +88,6 @@ not_pause_pressed:
 	rts
 .endproc
 
-; ---------------------------------------------------------------
-; STATE_START_MENU (nog niet uitgewerkt)
-; ---------------------------------------------------------------
-; Plan:
-;  - main zet game_state op STATE_START_MENU i.p.v. start_new_game aan te roepen
-;  - enter_start_menu: ppu_off, clear_nametable, titel + "PRESS START" tekenen
-;  - state_start_menu: wacht op PAD_START in gamepad_new, dan jsr start_new_game
-.proc state_start_menu
-	rts
-.endproc
 
 ; ---------------------------------------------------------------
 ; STATE_GAME_WON (nog niet uitgewerkt)

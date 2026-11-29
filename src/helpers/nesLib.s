@@ -55,8 +55,9 @@ ATTRIBUTE_TABLE_0_ADDRESS = $23C0
 NAME_TABLE_1_ADDRESS = $2400
 ATTRIBUTE_TABLE_1_ADDRESS = $27C0
 
-
-PLAYER_DATA_1 = $10
-PLAYER_DATA_2 = $13
-PLAYER_DATA_3 = $16
-PLAYER_DATA_4 = $19
+; player_data wordt gereserveerd in zeropage! 
+; bevat x, y en controller input per player!
+PLAYER_DATA_1 = player_data
+PLAYER_DATA_2 = player_data + 3
+PLAYER_DATA_3 = player_data + 6
+PLAYER_DATA_4 = player_data + 9

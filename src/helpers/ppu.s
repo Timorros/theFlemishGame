@@ -47,8 +47,8 @@
  	rts
  .endproc
  
- ; NT_ADDR(rij, kolom): nametable-adres van een tile in nametable 0 calculaten
-.define NT_ADDR(row, col) (NAME_TABLE_0_ADDRESS + (row) * 32 + (col))
+ ; NAMETABLE_ADDR(rij, kolom): nametable-adres van een tile in nametable 0 calculaten
+.define NAMETABLE_ADDR(row, col) (NAME_TABLE_0_ADDRESS + (row) * 32 + (col))
 
 ; DRAW_TEXT adres, label: zet text_ptr/text_ppu goed en roept draw_text aan
 ; voorbeeld: DRAW_TEXT NT_ADDR(12, 13), txt_paused
@@ -82,5 +82,19 @@ loop:
 	iny
 	bne loop
 done:
+	rts
+.endproc
+
+; wordt gebruikt bij pauze menu, anders gaan characters er voor getekend worden!
+.proc hide_sprites
+	ldx #0 ; X = positite in oam
+	lda #$FF ; de value die we elke Y-positie geven aan sprites (om buiten scherm te zetten)
+loop:
+	sta oam, x       ; schrijf $FF in y-pos van huidige sprite
+	inx
+	inx
+	inx
+	inx              ; 4 bytes verder springen naar volgende sprite
+	bne loop         ; na 64 sprites loopt X over naar 0 (64*4 = 256 lol) dan uit loop gaan
 	rts
 .endproc
