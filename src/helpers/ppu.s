@@ -84,3 +84,17 @@ loop:
 done:
 	rts
 .endproc
+
+; wordt gebruikt bij pauze menu, anders gaan characters er voor getekend worden!
+.proc hide_sprites
+	ldx #0 ; X = positite in oam
+	lda #$FF ; de value die we elke Y-positie geven aan sprites (om buiten scherm te zetten)
+loop:
+	sta oam, x       ; schrijf $FF in y-pos van huidige sprite
+	inx
+	inx
+	inx
+	inx              ; 4 bytes verder springen naar volgende sprite
+	bne loop         ; na 64 sprites loopt X over naar 0 (64*4 = 256 lol) dan uit loop gaan
+	rts
+.endproc

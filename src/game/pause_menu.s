@@ -26,6 +26,7 @@ txt_menu:     .byte "B: MENU", 0
 ; enter_paused: wordt 1x uitgevoerd op het moment dat we pauzeren
 .proc enter_paused
 	jsr ppu_off ; renderen uit want je moet naar ppu schrijven
+	jsr hide_sprites
 	jsr draw_pause_box ; teken de box (rand + vulling)
 	; macros voor tekst te tekenen
 	DRAW_TEXT NAMETABLE_ADDR(PAUSE_ROW_TITLE, PAUSE_COL_TITLE), txt_paused
@@ -48,9 +49,8 @@ check_back_to_menu:
 	lda gamepad_new
 	and #PAD_B
 	beq done
-	; TODO: zodra het startmenu bestaat, haal de ; weg:
-	; lda #STATE_START_MENU
-	; jmp change_state
+	lda #STATE_START_MENU
+	jmp change_state
 done:
 	rts
 .endproc
