@@ -135,17 +135,20 @@
     and #%00010000         ;button UP
     beq :+
     lda player_data, x  ;get ypos
-    lsr         ;divide by 8
     lsr         ;
+    lsr         ;divide by 8
     lsr         ;
     tay         ;move a to y for iterator in func below
     jsr get_maze_tile_y_index   ;get amount of tiles on top
 
     lda player_data + 1, x      ;get x pos and calc amount of tiles left of the player
+    clc
+    adc #$04
     lsr         ;divide by 8
     lsr         ;
     lsr         ;
     tay         ;move a to y for indexing row adress of maze tiles below
+    ;iny
     lda (temp_calc_buffer), y   ;get the tile number (#$00 is walkable space)
     cmp #$00    ;look if tile is walkable
     bne :+      ;if not don't move up
@@ -167,11 +170,13 @@
     jsr get_maze_tile_y_index   ;get amount of tiles on top
 
     lda player_data + 1, x      ;get x pos and calc amount of tiles left of the player
+    clc
+    adc #$04
     lsr         ;divide by 8
     lsr         ;
     lsr         ;
-    iny
     tay         ;move a to y for indexing row adress of maze tiles below
+    ;iny
     lda (temp_calc_buffer), y   ;get the tile number (#$00 is walkable space)
     cmp #$00    ;look if tile is walkable
     bne :+      ;if not don't move up
@@ -185,10 +190,13 @@
     beq :+
 
     lda player_data, x  ;get ypos
+    clc
+    adc #$04
     lsr         ;divide by 8
     lsr         ;
     lsr         ;
     tay         ;move a to y for iterator in func below
+    ;iny
     jsr get_maze_tile_y_index   ;get amount of tiles on top
 
     lda player_data + 1, x      ;get x pos and calc amount of tiles left of the player
@@ -210,6 +218,8 @@
     beq :+
 
     lda player_data, x  ;get ypos
+    clc
+    adc #$04
     lsr         ;divide by 8
     lsr         ;
     lsr         ;
