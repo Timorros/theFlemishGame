@@ -1,14 +1,14 @@
 .segment "CODE"
 .proc initiate_players
 ; de positie relatief tot de nametable, een tile verspringt per 8
-P1_POSX = $08
-P1_POSY = $0F
-P2_POSX = $F0
-P2_POSY = $0F
-P3_POSX = $08
-P3_POSY = $D7
-P4_POSX = $F0
-P4_POSY = $D7
+    P1_POSX = $08
+    P1_POSY = $0F
+    P2_POSX = $F0
+    P2_POSY = $0F
+    P3_POSX = $08
+    P3_POSY = $D7
+    P4_POSX = $F0
+    P4_POSY = $D7
 
     lda #P1_POSY
     sta PLAYER_DATA_1
@@ -41,11 +41,11 @@ P4_POSY = $D7
 .endproc
 
 .proc drawPlayers
-HOOD_SPRITE1 = $D0
-HOOD_SPRITE2 = $E0
-HOOD_SPRITE3 = $F0
-HOOD_SPRITE4 = $D0
-FACE_SPRITE = $C0
+    HOOD_SPRITE1 = $D0
+    HOOD_SPRITE2 = $E0
+    HOOD_SPRITE3 = $F0
+    HOOD_SPRITE4 = $D0
+    FACE_SPRITE = $C0
 
     lda #HOOD_SPRITE4                ;push sprite indexes in reverse order on stack to be used later
     pha
@@ -58,125 +58,204 @@ FACE_SPRITE = $C0
 
     ldy #$00
     ldx oamOffset
-@iter:
-    lda PLAYER_DATA_1, y
-    sta oam, x      ;load y pos
-    inx
-    pla
-    sta oam, x      ;load sprite
-    inx
-    tya
-    cmp #$09        ;switch(A == 9)
-    bne :+
-    lda #$01        ;case true:
-    sta oam, x
-    jmp :++
+    @iter:
+        lda player_data, y
+        sta oam, x      ;load y pos
+        inx
+        pla
+        sta oam, x      ;load sprite
+        inx
+        tya
+        cmp #$09        ;switch(A == 9)
+        bne :+
+        lda #$01        ;case true:
+        sta oam, x
+        jmp :++
 
-    :               ;case false:
-    lda #$00
-    sta oam, x
+        :               ;case false:
+        lda #$00
+        sta oam, x
 
-    :               ;continue
-    inx
-    iny
-    lda PLAYER_DATA_1, y
-    sta oam, x      ;load x pos
-    inx
-    iny
-    iny
-    cpy #12
-    bne @iter
+        :               ;continue
+        inx
+        iny
+        lda player_data, y
+        sta oam, x      ;load x pos
+        inx
+        iny
+        iny
+        cpy #12
+        bne @iter
 
-    ldy #$00
-@drawFace:
-    lda PLAYER_DATA_1, y
-    sta oam, x      ;load y pos
-    inx
-    lda #FACE_SPRITE
-    sta oam, x      ;load sprite
-    inx
-    lda #$01
-    sta oam, x      ;load collor palette
-    inx
-    iny
-    lda PLAYER_DATA_1, y
-    sta oam, x      ;load x pos
-    inx
-    iny
-    iny             ;account controller input
-    cpy #12
-    bne @drawFace
+        ldy #$00
+    @drawFace:
+        lda player_data, y
+        sta oam, x      ;load y pos
+        inx
+        lda #FACE_SPRITE
+        sta oam, x      ;load sprite
+        inx
+        lda #$01
+        sta oam, x      ;load collor palette
+        inx
+        iny
+        lda player_data, y
+        sta oam, x      ;load x pos
+        inx
+        iny
+        iny             ;account controller input
+        cpy #12
+        bne @drawFace
 
-    rts
+        rts
 .endproc
 
 .proc updatePlayers
     walkSpeed = $01
 
-    ldy #$00
+    ldx #$00
     @loop:
-    lda PLAYER_DATA_1 + 2, y
-    tax
+    lda player_data + 2, x
     and #%00000001          ;button A
     beq :+
 
-    :txa
+    :lda player_data + 2, x
     and #%00000010         ;button B
     beq :+
 
-    :txa
+    :lda player_data + 2, x
     and #%00000100         ;button SELECT
     beq :+
 
-    :txa
+    :lda player_data + 2, x
     and #%00001000         ;button START
     beq :+
 
-    :txa
+    :lda player_data + 2, x
     and #%00010000         ;button UP
     beq :+
-    tax
-    lda PLAYER_DATA_1, y
-    sec
-    sbc #walkSpeed
-    sta PLAYER_DATA_1, y
-    txa
+    lda player_data, x  ;get ypos
+    lsr         ;divide by 8
+    lsr         ;
+    lsr         ;
+    tay         ;move a to y for iterator in func below
+    jsr get_maze_tile_y_index   ;get amount of tiles on top
 
-    :txa
+    lda player_data + 1, x      ;get x pos and calc amount of tiles left of the player
+    lsr         ;divide by 8
+    lsr         ;
+    lsr         ;
+    tay         ;move a to y for indexing row adress of maze tiles below
+    lda (temp_calc_buffer), y   ;get the tile number (#$00 is walkable space)
+    cmp #$00    ;look if tile is walkable
+    bne :+      ;if not don't move up
+    lda player_data, x          ;load y position
+    sec         ;set carry to make sbc work
+    sbc #walkSpeed              ;move sprite up
+    sta player_data, x          ;save new position
+
+    :lda player_data + 2, x     
     and #%00100000         ;button DOWN
     beq :+
-    tax
-    lda #walkSpeed
-    clc
-    adc PLAYER_DATA_1, y
-    sta PLAYER_DATA_1, y
-    txa
 
-    :txa
+    lda player_data, x  ;get ypos
+    lsr         ;divide by 8
+    lsr         ;
+    lsr         ;
+    tay         ;move a to y for iterator in func below
+    iny         ;get the tile under you
+    jsr get_maze_tile_y_index   ;get amount of tiles on top
+
+    lda player_data + 1, x      ;get x pos and calc amount of tiles left of the player
+    lsr         ;divide by 8
+    lsr         ;
+    lsr         ;
+    iny
+    tay         ;move a to y for indexing row adress of maze tiles below
+    lda (temp_calc_buffer), y   ;get the tile number (#$00 is walkable space)
+    cmp #$00    ;look if tile is walkable
+    bne :+      ;if not don't move up
+    lda player_data, x          ;load y position
+    clc         ;clear carry to only add walkspeed
+    adc #walkSpeed              ;move sprite up
+    sta player_data, x          ;save new position
+
+    :lda player_data + 2, x
     and #%01000000         ;button LEFT
     beq :+
-    tax
-    lda PLAYER_DATA_1 + 1, y
-    sec
-    sbc #walkSpeed
-    sta PLAYER_DATA_1 + 1, y
-    txa
 
-    :txa
+    lda player_data, x  ;get ypos
+    lsr         ;divide by 8
+    lsr         ;
+    lsr         ;
+    tay         ;move a to y for iterator in func below
+    jsr get_maze_tile_y_index   ;get amount of tiles on top
+
+    lda player_data + 1, x      ;get x pos and calc amount of tiles left of the player
+    lsr         ;divide by 8
+    lsr         ;
+    lsr         ;
+    dey
+    tay         ;move a to y for indexing row adress of maze tiles below
+    lda (temp_calc_buffer), y   ;get the tile number (#$00 is walkable space)
+    cmp #$00    ;look if tile is walkable
+    bne :+      ;if not don't move up
+    lda player_data + 1, x          ;load y position
+    sec         ;set carry to make sbc work
+    sbc #walkSpeed              ;move sprite up
+    sta player_data + 1, x          ;save new position
+
+    :lda player_data + 2, x
     and #%10000000         ;button RIGHT
     beq :+
-    tax
-    lda #walkSpeed
-    clc
-    adc PLAYER_DATA_1 + 1, y
-    sta PLAYER_DATA_1 + 1, y
-    txa
 
-    :iny
-    iny
-    iny
-    cpy #12
-    bne @loop
+    lda player_data, x  ;get ypos
+    lsr         ;divide by 8
+    lsr         ;
+    lsr         ;
+    tay         ;move a to y for iterator in func below
+    ;iny         ;get the tile under you
+    jsr get_maze_tile_y_index   ;get amount of tiles on top
 
-    rts
+    lda player_data + 1, x      ;get x pos and calc amount of tiles left of the player
+    lsr         ;divide by 8
+    lsr         ;
+    lsr         ;
+    tay         ;move a to y for indexing row adress of maze tiles below
+    iny
+    lda (temp_calc_buffer), y   ;get the tile number (#$00 is walkable space)
+    cmp #$00    ;look if tile is walkable
+    bne :+      ;if not don't move up
+    lda player_data + 1, x          ;load y position
+    clc         ;clear carry to only add walkspeed
+    adc #walkSpeed              ;move sprite up
+    sta player_data + 1, x          ;save new position
+
+    :inx
+    inx
+    inx
+    cpx #12
+    beq :+
+    jmp @loop
+    :rts
 .endproc
+
+get_maze_tile_y_index:
+	lda #<maze_layout
+    sta temp_calc_buffer
+    lda #>maze_layout
+    sta temp_calc_buffer + 1
+
+    @loop:
+        clc
+        lda temp_calc_buffer
+        adc #MAZE_WIDTH
+        sta temp_calc_buffer
+        lda temp_calc_buffer + 1
+        adc #$00
+        sta temp_calc_buffer + 1
+        dey
+        cpy #$00
+        bne @loop
+    
+    rts
