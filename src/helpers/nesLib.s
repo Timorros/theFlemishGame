@@ -55,9 +55,25 @@ ATTRIBUTE_TABLE_0_ADDRESS = $23C0
 NAME_TABLE_1_ADDRESS = $2400
 ATTRIBUTE_TABLE_1_ADDRESS = $27C0
 
+; Opbouw van de gegevens van 1 speler (offsets binnen de 10 bytes)
+PLAYER_Y           = 0 ; Y-positie in pixels
+PLAYER_X           = 1 ; X-positie in pixels
+PLAYER_BUTTONS     = 2 ; ingedrukte knoppen (gezet door gamepad_poll)
+PLAYER_FRAME       = 3 ; animatieframe: 0 = stilstaan, 1 t/m 4 = wandelen, 5 = neergeslagen
+PLAYER_TIMER       = 4 ; telt frames tot het volgende animatieframe
+PLAYER_FLIP        = 5 ; $00 = naar rechts kijken, $40 = naar links (gespiegeld)
+PLAYER_STATE       = 6 ; toestand van de speler (PSTATE_xxx)
+PLAYER_STATE_TIMER = 7 ; teller voor toestanden met een duur (neergeslagen)
+PLAYER_SIZE        = 8 ; bytes per speler
+PLAYER_COUNT       = 4
+
+; Toestanden van een speler (los van de game states hierboven)
+PSTATE_IDLE         = 0
+PSTATE_WALKING      = 1
+PSTATE_KNOCKED_DOWN = 2
+
 ; player_data wordt gereserveerd in zeropage! 
-; bevat x, y en controller input per player!
 PLAYER_DATA_1 = player_data
-PLAYER_DATA_2 = player_data + 3
-PLAYER_DATA_3 = player_data + 6
-PLAYER_DATA_4 = player_data + 9
+PLAYER_DATA_2 = player_data + PLAYER_SIZE
+PLAYER_DATA_3 = player_data + PLAYER_SIZE * 2
+PLAYER_DATA_4 = player_data + PLAYER_SIZE * 3
