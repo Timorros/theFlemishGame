@@ -30,7 +30,9 @@
 
   text_ptr: .res 2     ; ptr naar tekst
   text_ppu: .res 2     ; plek in nametable waar we naartoe schrijven
- 
+
+  temp_calc_buffer: .res 2 ; for holding numbers while calculating cuz lots of instr. can use reg. a or memory address or both. only need 1 for the momemt, but could be usefull to have 2 and we have more than enough zeropage left
+  
 ; Sprite OAM Data area - copied to VRAM in NMI routine
 .segment "OAM"
     oam: .res 256	; sprite OAM data reserven

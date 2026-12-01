@@ -12,14 +12,14 @@ KNOCKED_DURATION = 60 ; hoeveel frames de speler neergeslagen blijft (60 = 1 sec
 .segment "CODE"
 .proc initiate_players
 ; de positie relatief tot de nametable, een tile verspringt per 8
-P1_POSX = $08
-P1_POSY = $0F
-P2_POSX = $F0
-P2_POSY = $0F
-P3_POSX = $08
-P3_POSY = $D7
-P4_POSX = $F0
-P4_POSY = $D7
+    P1_POSX = $08
+    P1_POSY = $0F
+    P2_POSX = $F0
+    P2_POSY = $0F
+    P3_POSX = $08
+    P3_POSY = $D7
+    P4_POSX = $F0
+    P4_POSY = $D7
 
     ldx #0                      ; NIEUW: alle spelergegevens eerst op 0 zetten
     lda #0                      ; (knoppen, frame, timer, flip, toestand = idle)
@@ -212,64 +212,156 @@ push_sprite_indexes_on_stack:
 
 ; player_move: beweegt de speler volgens de ingedrukte richtingen en zet de kijkrichting
 ; In:  X = offset in player_data (blijft behouden)
-; Y = koppie knoppen van de speler
 ; Uit: A = 0 (Z-vlag aan) als er geen richting ingedrukt was, anders A <> 0
 .proc player_move
 walkSpeed = $01
 
-    lda PLAYER_DATA_1 + PLAYER_BUTTONS, x ;  laad de knoppenbyte in van de huidige spelers in A
-    tay ; Y = kopie van de knoppen van deze speler
-
-    ; LET OP: in elk blok hieronder overschrijft tay die kopie met alleen de bit van de
-    ; richting die net verwerkt is. Daardoor beweegt een speler maar in 1 richting per frame, diagonaal niet mogelijk!
-    tya
+    lda PLAYER_DATA_1 + PLAYER_BUTTONS, x ; laad de knoppenbyte van de huidige speler in A
     and #PAD_U ; enkel omhoog bit over laten, alles wordt 0
     beq @notUp ; als up niet wordt ingedrukt, volgende overslaan
-    tay ; knoppenbyte met enkel up bit naar kopieren naar y
-    lda PLAYER_DATA_1 + PLAYER_Y, x ; load y pos van huidige speler in A
-    sec ; carry op 1 zetten (vo aftrekking)
-    sbc #walkSpeed ; A = A - walkspeed (pixels omhoog gaan, Y-pos wordt kleiner )
-    sta PLAYER_DATA_1 + PLAYER_Y, x ; schrijf nieuwe y pos naar player_data
+    lda PLAYER_DATA_1 + PLAYER_Y, x  ;get ypos
+
+    lsr         ;
+    lsr         ;divide by 8
+    lsr         ;
+    tay         ;move a to y for iterator in func below
+    jsr get_maze_tile_y_index   ;get amount of tiles on top
+
+    lda PLAYER_DATA_1 + PLAYER_X, x      ;get x pos and calc amount of tiles left of the player
+    clc
+    adc #$04
+    lsr         ;divide by 8
+    lsr         ;
+    lsr         ;
+    tay         ;move a to y for indexing row adress of maze tiles below
+    ;iny
+    lda (temp_calc_buffer), y   ;get the tile number (#$00 is walkable space)
+    bne @notUp  ;look if tile is walkable: if not don't move up
+    lda PLAYER_DATA_1 + PLAYER_Y, x          ;load y position
+    sec         ;set carry to make sbc work
+    sbc #walkSpeed              ;move sprite up
+    sta PLAYER_DATA_1 + PLAYER_Y, x          ;save new position
 @notUp:
 ; zie vorige voor gronderige uitleg
-    tya ; A = de knoppenbyte uit Y
+    lda PLAYER_DATA_1 + PLAYER_BUTTONS, x ; knoppenbyte opnieuw ophalen
     and #PAD_D ; enkel down bit overhouden
     beq @notDown
-    tay ;knoppenbyte met enkel down bit kopieren naar Y
-    lda PLAYER_DATA_1 + PLAYER_Y, x
+
+    lda PLAYER_DATA_1 + PLAYER_Y, x  ;get ypos
+    lsr         ;divide by 8
+    lsr         ;
+    lsr         ;
+    tay         ;move a to y for iterator in func below
+    iny         ;get the tile under you
+    jsr get_maze_tile_y_index   ;get amount of tiles on top
+
+    lda PLAYER_DATA_1 + PLAYER_X, x      ;get x pos and calc amount of tiles left of the player
     clc
-    adc #walkSpeed ; pixel omlaag gaan, y-pos wordt groter
-    sta PLAYER_DATA_1 + PLAYER_Y, x ; schrijf nieuwe y-pos  naar player_data
+    adc #$04
+    lsr         ;divide by 8
+    lsr         ;
+    lsr         ;
+
+    tay         ;move a to y for indexing row adress of maze tiles below
+    ;iny
+    lda (temp_calc_buffer), y   ;get the tile number (#$00 is walkable space)
+    bne @notDown  ;look if tile is walkable: if not don't move up
+    lda PLAYER_DATA_1 + PLAYER_Y, x          ;load y position
+    clc         ;clear carry to only add walkspeed
+    adc #walkSpeed              ;move sprite up
+    sta PLAYER_DATA_1 + PLAYER_Y, x          ;save new position
 @notDown:
-    tya 
+    lda PLAYER_DATA_1 + PLAYER_BUTTONS, x
     and #PAD_L ;enkel left bit overhouden
     beq @notLeft
-    tay
-    lda PLAYER_DATA_1 + PLAYER_X, x
-    sec ; carry op 1 zetten (vo aftrekking)
-    sbc #walkSpeed
-    sta PLAYER_DATA_1 + PLAYER_X, x
-    lda #FLIP_LEFT          ; kijkt nu naar links
+    lda #FLIP_LEFT          ; kijkt nu naar links (ook als er een muur is: je kijkt wel die kant op)
     sta PLAYER_DATA_1 + PLAYER_FLIP, x ; flip byte juist zetten in player_data
+
+    lda PLAYER_DATA_1 + PLAYER_Y, x  ;get ypos
+    clc
+    adc #$04
+    lsr         ;divide by 8
+    lsr         ;
+    lsr         ;
+    tay         ;move a to y for iterator in func below
+    ;iny
+    jsr get_maze_tile_y_index   ;get amount of tiles on top
+
+    lda PLAYER_DATA_1 + PLAYER_X, x      ;get x pos and calc amount of tiles left of the player
+    lsr         ;divide by 8
+    lsr         ;
+    lsr         ;
+    tay         ;move a to y for indexing row adress of maze tiles below
+    lda (temp_calc_buffer), y   ;get the tile number (#$00 is walkable space)
+    bne @notLeft  ;look if tile is walkable: if not don't move up
+    lda PLAYER_DATA_1 + PLAYER_X, x          ;load y position
+    sec         ;set carry to make sbc work
+    sbc #walkSpeed              ;move sprite up
+    sta PLAYER_DATA_1 + PLAYER_X, x          ;save new position
 @notLeft:
 ; zie vorige vorige voor uitleg
-    tya
+    lda PLAYER_DATA_1 + PLAYER_BUTTONS, x
     and #PAD_R
     beq @notRight
-    tay
-    lda PLAYER_DATA_1 + PLAYER_X, x
-    clc
-    adc #walkSpeed
-    sta PLAYER_DATA_1 + PLAYER_X, x
     lda #FLIP_RIGHT         ; kijkt nu naar rechts
     sta PLAYER_DATA_1 + PLAYER_FLIP, x
+
+    lda PLAYER_DATA_1 + PLAYER_Y, x  ;get ypos
+    clc
+    adc #$04
+    lsr         ;divide by 8
+    lsr         ;
+    lsr         ;
+    tay         ;move a to y for iterator in func below
+    ;iny         ;get the tile under you
+    jsr get_maze_tile_y_index   ;get amount of tiles on top
+
+    lda PLAYER_DATA_1 + PLAYER_X, x      ;get x pos and calc amount of tiles left of the player
+    lsr         ;divide by 8
+    lsr         ;
+    lsr         ;
+    tay         ;move a to y for indexing row adress of maze tiles below
+    iny
+    lda (temp_calc_buffer), y   ;get the tile number (#$00 is walkable space)
+    bne @notRight  ;look if tile is walkable: if not don't move up
+    lda PLAYER_DATA_1 + PLAYER_X, x          ;load y position
+    clc         ;clear carry to only add walkspeed
+    adc #walkSpeed              ;move sprite up
+    sta PLAYER_DATA_1 + PLAYER_X, x          ;save new position
 @notRight:
-    tya ; A = Y
-    and #(PAD_U | PAD_D | PAD_L | PAD_R) ; A = 0 als er geen richting ingedrukt is, 
+    lda PLAYER_DATA_1 + PLAYER_BUTTONS, x ; knoppenbyte nog 1 keer ophalen
+    and #(PAD_U | PAD_D | PAD_L | PAD_R) ; A = 0 als er geen richting ingedrukt is,
     ;om te bepalen als animatie in player_walking (@animate) verder moet lopen
     rts
 .endproc
 
+; get_maze_tile_y_index: zoekt het begin van een rij in maze_layout
+; In:  Y = tile-rij (0 = eerste rij)
+; Uit: temp_calc_buffer (2 bytes, zeropage) = adres van maze_layout + rij * MAZE_WIDTH
+; Overschrijft A en Y! (X blijft behouden)
+.proc get_maze_tile_y_index
+    lda #<maze_layout
+    sta temp_calc_buffer
+    lda #>maze_layout
+    sta temp_calc_buffer + 1
+
+    cpy #0
+    beq @done ; rij 0: niets optellen (zonder deze check zou de lus 256 keer lopen)
+
+@loop:
+    clc
+    lda temp_calc_buffer
+    adc #MAZE_WIDTH ; 1 rij verder (16-bit optelling)
+    sta temp_calc_buffer
+    lda temp_calc_buffer + 1
+    adc #$00
+    sta temp_calc_buffer + 1
+    dey
+    bne @loop ; Y keer herhalen (dey zet zelf de Z-vlag, cpy #0 is niet nodig)
+@done:
+    rts
+.endproc
+  
 ; --- PSTATE_IDLE: stilstaan ---
 .proc player_idle ; voor 1 enkele speler
     lda PLAYER_DATA_1 + PLAYER_BUTTONS, x ; button byte ophalen
