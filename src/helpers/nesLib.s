@@ -55,15 +55,15 @@ ATTRIBUTE_TABLE_0_ADDRESS = $23C0
 NAME_TABLE_1_ADDRESS = $2400
 ATTRIBUTE_TABLE_1_ADDRESS = $27C0
 
-; Opbouw van de gegevens van 1 speler (offsets binnen de 10 bytes)
-PLAYER_Y           = 0 ; Y-positie in pixels
-PLAYER_X           = 1 ; X-positie in pixels
-PLAYER_BUTTONS     = 2 ; ingedrukte knoppen (gezet door gamepad_poll)
-PLAYER_FRAME       = 3 ; animatieframe: 0 = stilstaan, 1 t/m 4 = wandelen, 5 = neergeslagen
+; Structuur van 1 speler 
+PLAYER_Y           = 0 ; Y-positie
+PLAYER_X           = 1 ; X-positie
+PLAYER_BUTTONS     = 2 ; ingedrukte knoppen (set in gamepad_poll)
+PLAYER_FRAME       = 3 ; animatieframe: 0 = stilstaan, 1-4 = wandelen, 5 = knockeddown
 PLAYER_TIMER       = 4 ; telt frames tot het volgende animatieframe
 PLAYER_FLIP        = 5 ; $00 = naar rechts kijken, $40 = naar links (gespiegeld)
-PLAYER_STATE       = 6 ; toestand van de speler (PSTATE_xxx)
-PLAYER_STATE_TIMER = 7 ; teller voor toestanden met een duur (neergeslagen)
+PLAYER_STATE       = 6 ; current toestand van de speler
+PLAYER_KNOCKED_TIMER = 7 ; timer vo knockedown
 PLAYER_SIZE        = 8 ; bytes per speler
 PLAYER_COUNT       = 4
 

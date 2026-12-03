@@ -1,21 +1,19 @@
-; ---------------------------------------------------------------
-; Instellingen voor animaties en toestanden
-; ---------------------------------------------------------------
-WALK_FRAMES     = 4 ; wandelframes: tile basis+1 t/m basis+4 (D1-D4, E1-E4, F1-F4)
-WALK_ANIM_SPEED = 6 ; hoeveel frames (1/60 sec) elk wandelframe blijft staan
-FLIP_LEFT       = $40 ; sprite-attribuut bit 6 = horizontaal spiegelen
+; Instellingen voor animaties en states van players
+WALK_FRAMES     = 4 ; walkframes: tiles 1 tot 4 (D1-D4, E1-E4, F1-F4)
+WALK_ANIM_SPEED = 6 ; hoeveel frames walkanimation blijft staan
+FLIP_LEFT       = $40 ; sprite-attribute bit 6 = horizontaal spiegelen
 FLIP_RIGHT      = $00
-KNOCKED_FRAME    = 5  ; tile basis+5 (D5, E5, F5) als de speler neergeslagen is (pas aan naar de juiste tile)
-KNOCKED_DURATION = 60 ; hoeveel frames de speler neergeslagen blijft (60 = 1 seconde)
+KNOCKED_FRAME    = 5  ; frame 5 (D5, E5, F5) als de speler knocked is
+KNOCKED_DURATION = 60 ; hoeveel frames de speler knocked blijft
 
 
 .segment "CODE"
 .proc initiate_players
 ; de positie relatief tot de nametable, een tile verspringt per 8
     P1_POSX = $08
-    P1_POSY = $0F
+    P1_POSY = $17
     P2_POSX = $F0
-    P2_POSY = $0F
+    P2_POSY = $17
     P3_POSX = $08
     P3_POSY = $D7
     P4_POSX = $F0
@@ -62,7 +60,7 @@ HOOD_SPRITE4 = $D0
 FACE_SPRITE = $C0
 
 push_sprite_indexes_on_stack:
-    lda #HOOD_SPRITE4                ;push sprite indexes in reverse order on stack to be used later
+    lda #HOOD_SPRITE4        ;push sprite indexes in reverse order on stack to be used later
     pha
     lda #HOOD_SPRITE3        ;p3
     pha
@@ -183,26 +181,26 @@ push_sprite_indexes_on_stack:
     rts
 .endproc
 
-; set_player_state: wissel de toestand van 1 speler en voer de enter-actie uit (1x)
-; In: A = nieuwe toestand (PSTATE_xxx), X = offset in player_data (blijft behouden)
+; set_player_state: wissel de toestand van 1 speler en voer de enter in corresponderende action uit
+; In: A = nieuwe state, X = offset in player_data 
 .proc set_player_state
     sta PLAYER_DATA_1 + PLAYER_STATE, x
-    tay                     ; Y = nieuwe toestand (om mee te vergelijken)
+    tay                     ; Y = nieuwe state (om mee te vergelijken)
     lda #0
-    sta PLAYER_DATA_1 + PLAYER_TIMER, x ; animatieteller altijd opnieuw beginnen
+    sta PLAYER_DATA_1 + PLAYER_TIMER, x ; animationcounter altijd resetten
 
     cpy #PSTATE_WALKING
     bne @notWalking
-    lda #1                  ; begin bij wandelframe 1
+    lda #1                  ; begin bij frame 1 (start walking frame)
     sta PLAYER_DATA_1 + PLAYER_FRAME, x
     rts
 @notWalking:
     cpy #PSTATE_KNOCKED_DOWN
     bne @idle
-    lda #KNOCKED_FRAME      ; neergeslagen-plaatje
+    lda #KNOCKED_FRAME      
     sta PLAYER_DATA_1 + PLAYER_FRAME, x
-    lda #KNOCKED_DURATION   ; zo lang blijft de speler liggen
-    sta PLAYER_DATA_1 + PLAYER_STATE_TIMER, x
+    lda #KNOCKED_DURATION   
+    sta PLAYER_DATA_1 + PLAYER_KNOCKED_TIMER, x ; player knocked down duration schrijven
     rts
 @idle:
     lda #0                  ; stilstaan: frame 0
@@ -362,23 +360,23 @@ walkSpeed = $01
     rts
 .endproc
   
-; --- PSTATE_IDLE: stilstaan ---
+;idle state
 .proc player_idle ; voor 1 enkele speler
     lda PLAYER_DATA_1 + PLAYER_BUTTONS, x ; button byte ophalen
     and #(PAD_U | PAD_D | PAD_L | PAD_R) 
     beq @done               ; geen richting ingedrukt: idle blijven
-    lda #PSTATE_WALKING ; wel richting ingedrukt, walking state in a laden
-    jsr set_player_state    ; naar wandelen (enter-actie: frame 1)
-    jsr player_move         ; en meteen in dezelfde frame al bewegen
+    lda #PSTATE_WALKING ; wel richting ingedrukt, walking state in A laden
+    jsr set_player_state 
+    jsr player_move         ; meteen al bewegen
 @done:
     rts
 .endproc
 
-; --- PSTATE_WALKING: wandelen + animatie ---
+; walking state
 .proc player_walking
     jsr player_move         ; A = 0 als er geen richting meer ingedrukt is (gestopt met bewegen), zie einde player_move
     bne @animate
-    lda #PSTATE_IDLE        ; losgelaten: terug naar stilstaan
+    lda #PSTATE_IDLE        ; dpad niet ingedrukt => terug naar idle
     jmp set_player_state    ; (set_player_state keert zelf terug naar updatePlayers)
 @animate:
     inc PLAYER_DATA_1 + PLAYER_TIMER, x ; timer + 1
@@ -397,12 +395,12 @@ walkSpeed = $01
     rts
 .endproc
 
-; --- PSTATE_KNOCKED_DOWN: neergeslagen, geen invoer, wacht tot de tijd om is ---
+;knockded down state
 .proc player_knocked_down
-    dec PLAYER_DATA_1 + PLAYER_STATE_TIMER, x
-    bne @done               ; tijd nog niet om: blijven liggen
-    lda #PSTATE_IDLE        ; weer opstaan
+    dec PLAYER_DATA_1 + PLAYER_KNOCKED_TIMER, x ; zet zero flag naar 1 als timer 0 is
+    bne @loop               ; zero flag = 1 => niet branchen dus player naar idle doen
+    lda #PSTATE_IDLE
     jmp set_player_state
-@done:
+@loop:
     rts
 .endproc
