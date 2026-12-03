@@ -26,7 +26,7 @@
   gamepad_prev: .res 1 ; de gamepad van vorige frame
   gamepad_new: .res 1 ; gamepad van deze frame
 
-  player_data: .res 12 ; 4 spelers x 3 bytes: Y-positie, X-positie, knoppen
+  player_data: .res 16 ; 4 spelers x 4 bytes: Y-positie, X-positie, knoppen, item
 
   text_ptr: .res 2     ; ptr naar tekst
   text_ppu: .res 2     ; plek in nametable waar we naartoe schrijven

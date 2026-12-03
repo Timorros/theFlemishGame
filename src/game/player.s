@@ -11,11 +11,13 @@
     P4_POSY = $D7
 
     lda #P1_POSY
-    sta PLAYER_DATA_1
+    sta PLAYER_DATA_1       ;set y pos
     lda #P1_POSX
-    sta PLAYER_DATA_1 + 1
+    sta PLAYER_DATA_1 + 1   ;set x pos
     lda #$00
-    sta PLAYER_DATA_1 + 2
+    sta PLAYER_DATA_1 + 2   ;empty controller input
+    lda #$00
+    sta PLAYER_DATA_1 + 3   ;empty item
     
     lda #P2_POSY
     sta PLAYER_DATA_2
@@ -23,6 +25,8 @@
     sta PLAYER_DATA_2 + 1
     lda #$00
     sta PLAYER_DATA_2 + 2
+    lda #$00
+    sta PLAYER_DATA_2 + 3
     
     lda #P3_POSY
     sta PLAYER_DATA_3
@@ -30,6 +34,8 @@
     sta PLAYER_DATA_3 + 1
     lda #$00
     sta PLAYER_DATA_3 + 2
+    lda #$00
+    sta PLAYER_DATA_3 + 3
     
     lda #P4_POSY
     sta PLAYER_DATA_4
@@ -37,6 +43,8 @@
     sta PLAYER_DATA_4 + 1
     lda #$00
     sta PLAYER_DATA_4 + 2
+    lda #$00
+    sta PLAYER_DATA_4 + 3
     rts
 .endproc
 
@@ -84,7 +92,7 @@
         inx
         iny
         iny
-        cpy #12
+        cpy #16
         bne @iter
 
         ldy #$00
@@ -104,7 +112,7 @@
         inx
         iny
         iny             ;account controller input
-        cpy #12
+        cpy #16
         bne @drawFace
 
         rts
@@ -143,7 +151,7 @@
 
     lda player_data + 1, x      ;get x pos and calc amount of tiles left of the player
     clc
-    adc #$04
+    adc #$04    ;add 4 to have collision in the middle
     lsr         ;divide by 8
     lsr         ;
     lsr         ;
@@ -171,7 +179,7 @@
 
     lda player_data + 1, x      ;get x pos and calc amount of tiles left of the player
     clc
-    adc #$04
+    adc #$04    ;add 4 to have collision in the middle
     lsr         ;divide by 8
     lsr         ;
     lsr         ;
@@ -191,7 +199,7 @@
 
     lda player_data, x  ;get ypos
     clc
-    adc #$04
+    adc #$04    ;add 4 to have collision in the middle
     lsr         ;divide by 8
     lsr         ;
     lsr         ;
@@ -219,7 +227,7 @@
 
     lda player_data, x  ;get ypos
     clc
-    adc #$04
+    adc #$04    ;add 4 to have collision in the middle
     lsr         ;divide by 8
     lsr         ;
     lsr         ;
@@ -244,7 +252,8 @@
     :inx
     inx
     inx
-    cpx #12
+    inx
+    cpx #16
     beq :+
     jmp @loop
     :rts

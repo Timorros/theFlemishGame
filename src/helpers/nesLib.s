@@ -58,6 +58,6 @@ ATTRIBUTE_TABLE_1_ADDRESS = $27C0
 ; player_data wordt gereserveerd in zeropage! 
 ; bevat x, y en controller input per player!
 PLAYER_DATA_1 = player_data
-PLAYER_DATA_2 = player_data + 3
-PLAYER_DATA_3 = player_data + 6
-PLAYER_DATA_4 = player_data + 9
+PLAYER_DATA_2 = player_data + 4
+PLAYER_DATA_3 = player_data + 8
+PLAYER_DATA_4 = player_data + 12

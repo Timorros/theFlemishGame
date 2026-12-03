@@ -11,23 +11,19 @@
 	ldy #0
 	jsr readController
 	sta gamepad ; speler 1 in gamepad zetten
-	ldx #$02
-	sta PLAYER_DATA_1, x
+	sta PLAYER_DATA_1 + 2
 
 	ldy #1
 	jsr readController
-	ldx #$02
-	sta PLAYER_DATA_2, x
+	sta PLAYER_DATA_2 + 2
 
 	ldy #0
 	jsr readController
-	ldx #$02
-	sta PLAYER_DATA_3, x
+	sta PLAYER_DATA_3 + 2
 
 	ldy #1
 	jsr readController
-	ldx #$02
-	sta PLAYER_DATA_4, x
+	sta PLAYER_DATA_4 + 2
 	rts
 
 readController:
