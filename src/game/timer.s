@@ -58,6 +58,9 @@ SR_InitTimer:
     cmp #0 ; Timer is klaar als het 0 is
     bne decMinute
     jsr SR_SetTimerDone
+    ; TIJDELIJK: HAAL WEG BIJ KEY MECHANIC!!!
+    jsr SR_InitTimer
+    jsr SR_StartTimer
     jmp endUpdate
 
     decMinute:
@@ -80,7 +83,11 @@ SR_SetTimerDone:
     sta timer_flags
     RTS
 
-SR_DrawTimer:
+SR_DrawTimer: ; wordt gecalled in nmi-vblank!
+    lda game_state
+    cmp #STATE_PLAYING
+    bne ReturnFromTimer
+
     numberZero = $30
     divider = $3A
 
@@ -117,7 +124,7 @@ SR_DrawTimer:
     clc
     adc #numberZero
     sta PPU_VRAM_IO
-
+ReturnFromTimer:
     RTS
 
 
