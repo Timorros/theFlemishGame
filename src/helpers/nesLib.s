@@ -35,8 +35,7 @@ OBJ_ON = $14
 ; Define the APU register’s values:
 APU_DM_CONTROL = $4010
 APU_CLOCK = $4015
-; ike
-APU_PULSE1_
+
 
 ; Joystick/Controller values
 JOYPAD1 = $4016

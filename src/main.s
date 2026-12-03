@@ -10,6 +10,7 @@
 .include "game/game_state.s"
 .include "game/pause_menu.s"
 .include "game/player.s"
+.include "game/timer.s"
 
 .include "../assets/palletes.s"
 
@@ -24,13 +25,16 @@
     bcc paletteloop
 
     jsr start_new_game
+    jsr SR_InitTimer
   mainloop:
+    jsr SR_UpdateTimer 
     jsr run_state         ; update de huidige game state
     jsr gamepad_poll_new  ;gamepad read van arthur  
     jsr gamepad_poll      ;lees de 4 gamepads
     jsr updatePlayers     ;gebruikt gamepad data om te bewegen
     jsr drawPlayers       ;tekent player sprites
     jsr ppu_update        ; wacht op NMI en zet renderen weer aan
+    jsr SR_DrawTimer
     jmp mainloop
 .endproc
 
