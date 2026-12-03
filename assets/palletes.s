@@ -10,7 +10,7 @@ default_palette:
 ;sprite color palette
 .byte $0F,$24,$2C,$27 ; p1 (blue), p2 (purple), p3 (red)
 .byte $0F,$2A,$30,$0F ; p4 (green), white, black
-.byte $0F,$00,$00,$00 ; 
+.byte $0F,$07,$17,$00 ; 
 .byte $0F,$00,$00,$00 ;
 
 
