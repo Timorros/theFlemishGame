@@ -30,7 +30,7 @@ cont_render:
 	sta SPRITE_DMA ; store value A in DMA reg => trigger PPU to transfer all 256 bytes
 
 	; transfer current palette to PPU (vram)
-	lda #%10001000 ; set horizontal nametable increment
+	lda #%10000000 ; set horizontal nametable increment
 	sta PPU_CONTROL 
 	lda PPU_STATUS
 	lda #$3F ; set PPU address to $3F00
@@ -50,7 +50,7 @@ loop: ; write alle 32 palette values naar vram
   lda #0
   sta PPU_SCROLL        ; X-scroll = 0
   sta PPU_SCROLL        ; Y-scroll = 0
-  lda #%10001000
+  lda #%10000000
   sta PPU_CONTROL       ; zet de basis-nametable (bit 0-1) terug op 0
 
 

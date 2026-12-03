@@ -26,12 +26,12 @@ txt_menu:     .byte "B: MENU", 0
 ; enter_paused: wordt 1x uitgevoerd op het moment dat we pauzeren
 .proc enter_paused
 	jsr ppu_off ; renderen uit want je moet naar ppu schrijven
+	jsr hide_sprites
 	jsr draw_pause_box ; teken de box (rand + vulling)
 	; macros voor tekst te tekenen
-	DRAW_TEXT NT_ADDR(PAUSE_ROW_TITLE, PAUSE_COL_TITLE), txt_paused
-	DRAW_TEXT NT_ADDR(PAUSE_ROW_CONTINUE, PAUSE_COL_TEXT), txt_continue
-	DRAW_TEXT NT_ADDR(PAUSE_ROW_MENU, PAUSE_COL_TEXT), txt_menu
-	; TODO: sprites verbergen
+	DRAW_TEXT NAMETABLE_ADDR(PAUSE_ROW_TITLE, PAUSE_COL_TITLE), txt_paused
+	DRAW_TEXT NAMETABLE_ADDR(PAUSE_ROW_CONTINUE, PAUSE_COL_TEXT), txt_continue
+	DRAW_TEXT NAMETABLE_ADDR(PAUSE_ROW_MENU, PAUSE_COL_TEXT), txt_menu
 	rts ; terug naar main loop
 .endproc
 
@@ -48,9 +48,8 @@ check_back_to_menu:
 	lda gamepad_new
 	and #PAD_B
 	beq done
-	; TODO: zodra het startmenu bestaat, haal de ; weg:
-	; lda #STATE_START_MENU
-	; jmp change_state
+	lda #STATE_START_MENU
+	jmp change_state
 done:
 	rts
 .endproc
@@ -61,9 +60,9 @@ done:
 .proc draw_pause_box
 	; text_ppu gebruiken we hier als adres van de huidige rij
 	;  reken nametable addres uit van rij 10 en kolom 8 ($2000 + 10*32 +8)
-	lda #<NT_ADDR(PAUSE_BOX_ROW, PAUSE_BOX_COL) ; low byte van het begin van de box (rijadres)
+	lda #<NAMETABLE_ADDR(PAUSE_BOX_ROW, PAUSE_BOX_COL) ; low byte van het begin van de box (rijadres)
 	sta text_ppu
-	lda #>NT_ADDR(PAUSE_BOX_ROW, PAUSE_BOX_COL) ; high byte van het begin van de box (rijadres)
+	lda #>NAMETABLE_ADDR(PAUSE_BOX_ROW, PAUSE_BOX_COL) ; high byte van het begin van de box (rijadres)
 	sta text_ppu+1
 
 	ldy #0 ; Y = row nummer binnen het vakje

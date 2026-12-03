@@ -6,7 +6,7 @@
   .byte $00, $01        ; horizontal mirroring, mapper 0
 
 .segment "TILES"
-.incbin "../../assets/tileSet2311.chr" ; copy binary file
+.incbin "../../assets/tileSet0312.chr" ; copy binary file
 
 .segment "VECTORS"
   ;; When an NMI happens (once per frame if enabled) the label nmi:
@@ -21,13 +21,17 @@
   nmi_ready: .res 1  ; flag for determining if we wanna allow to render display, .res => reserving 1 byte here in zeropage for nmi_ready
   oamOffset: .res 1 ; offset used to get the next empty sprite memory location.
 
- gamepad: .res 1
+  gamepad: .res 1
   game_state: .res 1 ; in welke state zitten we
   gamepad_prev: .res 1 ; de gamepad van vorige frame
   gamepad_new: .res 1 ; gamepad van deze frame
 
+  player_data: .res 32 ; 4 spelers x 8 bytes (zie PLAYER_SIZE in nesLib.s)
+
   text_ptr: .res 2     ; ptr naar tekst
   text_ppu: .res 2     ; plek in nametable waar we naartoe schrijven
+
+  temp_calc_buffer: .res 2 ; for holding numbers while calculating cuz lots of instr. can use reg. a or memory address or both. only need 1 for the momemt, but could be usefull to have 2 and we have more than enough zeropage left
   
 ; Sprite OAM Data area - copied to VRAM in NMI routine
 .segment "OAM"

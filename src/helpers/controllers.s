@@ -8,9 +8,9 @@
 	lda #0
 	sta JOYPAD1
 
-	; read 8 bytes from the interface at $4016
 	ldy #0
 	jsr readController
+	sta gamepad ; speler 1 in gamepad zetten
 	ldx #$02
 	sta PLAYER_DATA_1, x
 
@@ -33,21 +33,24 @@
 readController:
 	ldx #0
 	lda #0
-@loop:
-	pha
-	lda JOYPAD1, y
+;De loop hoort bij readcontroller, zal 8 keer uitgevoerd worden per controller, voor de knoppen van controller.
+@loop:;
+	pha ; push accumulator op stack
+	; om te switchen tussen de twee poorten van controllers 
+	lda JOYPAD1, y  ;(y=0 => $4016 voor speler 1 en 3) (y=1 => $4017 voor speler 2 en 4)
 	; combine low two bits and store in carry bit
 	and #%00000011
 	cmp #%00000001
 	pla
-	; rotate carry into gamepad variable
-	ror
-	inx
+	ror; rotate carry into gamepad variable
+	inx 
 	cpx #$08
 	bne @loop
 	rts
 .endproc
-
+; voor een eenmalige press van controller te checken (anders meerdere frames dat de knop wordt ingedrukt)
+; wordt gebruikt voor pause menu (anders zou het aan en uit gaan het pause menu!!)
+; gamepad wordt eig enkel maar gebruikt voor menu en pause menu... (enkel vo player 1)
 .proc gamepad_poll_new
 	lda gamepad ; huidige stand
 	sta gamepad_prev ;; bewaar die als vorige frame

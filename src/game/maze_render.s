@@ -1,9 +1,10 @@
 ; Draws de maze on the screen
 ; graphics tile ids
-TILE_FLOOR = $20
-TILE_WALL = $60
+TILE_FLOOR = $00
+TILE_WALL = $80
 TILE_START = $30
 TILE_EXIT = $30
+TILE_UI = $A0
 
 .segment "ZEROPAGE"
 
@@ -56,7 +57,7 @@ col_loop:
     lda (maze_ptr),y
 
     ; Bepaal grafische tile, indien reg A waarde gelijk is, dan branchen naar die label om juiste tile te tekenen.
-    ;elke blok laadt corresponding tile-ID() in A
+    ;elke blok laadt corresponding tile-ID in A
     cmp #MAZE_FLOOR
     beq draw_floor
 
@@ -69,10 +70,15 @@ col_loop:
     cmp #MAZE_EXIT
     beq draw_exit
 
+    cmp #MAZE_EXIT
+    beq draw_exit
+
+    cmp #UI_BACKGROUND
+    beq draw_UI
+    
     ; Onbekende waarde
     lda #TILE_FLOOR
     jmp write_tile
-
 draw_floor:
     lda #TILE_FLOOR
     jmp write_tile
@@ -80,7 +86,9 @@ draw_floor:
 draw_wall:
     lda #TILE_WALL
     jmp write_tile
-
+draw_UI:
+    lda #TILE_UI
+    jmp write_tile
 draw_start:
     lda #TILE_START
     jmp write_tile
@@ -122,6 +130,23 @@ high_ok:
     cmp #MAZE_HEIGHT; check als de current rijhoogte gelijk is aan MAZE_HEIGHT, indien niet gelijk terug naar row_loop en teken volgende rij
     bne row_loop
 
+    ;jsr switch_attribute_table_to_maze
     rts ; alle rijen getekend!
 
 .endproc
+; .proc switch_attribute_table_to_maze
+;     bit PPU_STATUS
+;     lda #>ATTRIBUTE_TABLE_0_ADDRESS
+;     sta PPU_ADDR
+;     lda #<ATTRIBUTE_TABLE_0_ADDRESS
+;     sta PPU_ADDR
+;     ldx #0
+; loop:
+;     lda maze_attributes, x
+;     sta PPU_VRAM_IO
+;     inx
+;     cpx #64
+;     bne loop
+;     rts
+; .endproc
+

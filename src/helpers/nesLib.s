@@ -56,8 +56,25 @@ ATTRIBUTE_TABLE_0_ADDRESS = $23C0
 NAME_TABLE_1_ADDRESS = $2400
 ATTRIBUTE_TABLE_1_ADDRESS = $27C0
 
+; Structuur van 1 speler 
+PLAYER_Y           = 0 ; Y-positie
+PLAYER_X           = 1 ; X-positie
+PLAYER_BUTTONS     = 2 ; ingedrukte knoppen (set in gamepad_poll)
+PLAYER_FRAME       = 3 ; animatieframe: 0 = stilstaan, 1-4 = wandelen, 5 = knockeddown
+PLAYER_TIMER       = 4 ; telt frames tot het volgende animatieframe
+PLAYER_FLIP        = 5 ; $00 = naar rechts kijken, $40 = naar links (gespiegeld)
+PLAYER_STATE       = 6 ; current toestand van de speler
+PLAYER_KNOCKED_TIMER = 7 ; timer vo knockedown
+PLAYER_SIZE        = 8 ; bytes per speler
+PLAYER_COUNT       = 4
 
-PLAYER_DATA_1 = $10
-PLAYER_DATA_2 = $13
-PLAYER_DATA_3 = $16
-PLAYER_DATA_4 = $19
+; Toestanden van een speler (los van de game states hierboven)
+PSTATE_IDLE         = 0
+PSTATE_WALKING      = 1
+PSTATE_KNOCKED_DOWN = 2
+
+; player_data wordt gereserveerd in zeropage! 
+PLAYER_DATA_1 = player_data
+PLAYER_DATA_2 = player_data + PLAYER_SIZE
+PLAYER_DATA_3 = player_data + PLAYER_SIZE * 2
+PLAYER_DATA_4 = player_data + PLAYER_SIZE * 3
