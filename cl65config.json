@@ -1,5 +1,7 @@
 {
   "executable": "C:\\cc65\\bin\\cl65",
   "input": "src/main.s",
-  "params": "--verbose --target nes -o demo.nes"
+  "params": "--verbose --target nes -o demo.nes",
+  "params1": "-g --verbose --target -L --dbgfile demo.dbg nes -o demo.nes"
+
 }

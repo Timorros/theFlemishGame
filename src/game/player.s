@@ -3,9 +3,16 @@ WALK_FRAMES     = 4 ; walkframes: tiles 1 tot 4 (D1-D4, E1-E4, F1-F4)
 WALK_ANIM_SPEED = 6 ; hoeveel frames walkanimation blijft staan
 FLIP_LEFT       = $40 ; sprite-attribute bit 6 = horizontaal spiegelen
 FLIP_RIGHT      = $00
-KNOCKED_FRAME    = 5  ; frame 5 (D5, E5, F5) als de speler knocked is
+KNOCKED_FRAME    = 6  ; frame D6, E5, F5 in tilesheet
 KNOCKED_DURATION = 60 ; hoeveel frames de speler knocked blijft
 
+POWERUP_DURATION   = 10 ; hoe lang de powerup duurt
+POWERUP_FPS       = 60 ; frames per seconde
+POWERUP_TEST_MODE = 1  ; vo permenent wand powerup te doen
+SHOT_SPEED        = 3 
+
+SHOT_TILE         = $91 ; tile van het projectiel in de .chr
+SHOT_PALETTE      = 0  ; sprite-palette van het projectiel
 
 .segment "CODE"
 .proc initiate_players
@@ -48,6 +55,17 @@ set_players_spawn_pos:
     sta PLAYER_DATA_4
     lda #P4_POSX
     sta PLAYER_DATA_4 + 1
+
+    ; TIJDELIJK: iedereen begint met de wand-powerup. Later: give_powerup bij het oppakken
+    ldx #0
+@givePower:
+    jsr give_powerup
+    txa
+    clc
+    adc #PLAYER_SIZE
+    tax
+    cpx #(PLAYER_SIZE * PLAYER_COUNT)
+    bne @givePower
     rts
 .endproc
 
@@ -143,6 +161,43 @@ push_sprite_indexes_on_stack:
     tay
     cpy #(PLAYER_SIZE * PLAYER_COUNT) ; check als alle spelers aan de buurt zijn geweest
     bne @drawFace
+
+    ldy #$00 ; preparen vo drawShots (bij speler 1 beginnen)
+@drawShots: ; over alle shots loopen
+    lda PLAYER_DATA_1 + PLAYER_SHOT_DIR, y ; PlayerShotDirection ophalen uit playerdata van huidige spelere
+    beq @hideShot ; player_shot_dir = 0? => geen projectile aanwezig 
+
+    lda PLAYER_DATA_1 + PLAYER_SHOT_Y, y ; y-pos projectile ophalen
+    sta oam, x ; schrijf y-pos na oam
+
+    inx ; tilenummer
+    lda #SHOT_TILE
+    sta oam, x ; tile van projectile naar oam schrijven
+
+    inx ; attributes (pallete)
+    lda #SHOT_PALETTE
+    sta oam, x
+
+    inx ; x-pos
+    lda PLAYER_DATA_1 + PLAYER_SHOT_X, y
+    sta oam, x ; x-pos van projectile schrijven naar oam
+
+    inx ; byte 0 volgende sprite
+    jmp @nextShot
+@hideShot:
+    lda #$FF  ; buiten beeld
+    sta oam, x ; y-pos van projectile naar oam schrijven
+    inx ; tilenummer skippen
+    inx ; attributes skippen
+    inx ; x-pos skippen
+    inx ; volgende sprite
+@nextShot:
+    tya ; 
+    clc ; clear carry vo berekeningen
+    adc #PLAYER_SIZE ; adress volgende speler
+    tay ; a weer naar y
+    cpy #(PLAYER_SIZE * PLAYER_COUNT) ; check als alle spelers aan beurt zijn geweest
+    bne @drawShots
     rts
 .endproc
 
@@ -172,6 +227,11 @@ push_sprite_indexes_on_stack:
     bne @next              
     jsr player_knocked_down
 @next:
+    jsr player_powerup ; update player powerup
+    jsr player_shot ; update player wand shot
+    lda PLAYER_DATA_1 + PLAYER_BUTTONS, x
+    sta PLAYER_DATA_1 + PLAYER_PREV_BUTTONS, x ; voor 'net ingedrukt' volgende frame
+
     txa
     clc
     adc #PLAYER_SIZE        ; naar de volgende speler in player_data
@@ -217,6 +277,10 @@ walkSpeed = $01
     lda PLAYER_DATA_1 + PLAYER_BUTTONS, x ; laad de knoppenbyte van de huidige speler in A
     and #PAD_U ; enkel omhoog bit over laten, alles wordt 0
     beq @notUp ; als up niet wordt ingedrukt, volgende overslaan
+
+    lda #PAD_U ; U ingedrukt => inladen                  
+    sta PLAYER_DATA_1 + PLAYER_AIM, x
+
     lda PLAYER_DATA_1 + PLAYER_Y, x  ;get ypos
 
     lsr         ;
@@ -245,6 +309,9 @@ walkSpeed = $01
     and #PAD_D ; enkel down bit overhouden
     beq @notDown
 
+    lda #PAD_D ; down is ingedrukt => inladen                      
+    sta PLAYER_DATA_1 + PLAYER_AIM, x
+
     lda PLAYER_DATA_1 + PLAYER_Y, x  ;get ypos
     lsr         ;divide by 8
     lsr         ;
@@ -272,6 +339,10 @@ walkSpeed = $01
     lda PLAYER_DATA_1 + PLAYER_BUTTONS, x
     and #PAD_L ;enkel left bit overhouden
     beq @notLeft
+
+    lda #PAD_L  ; left is ingedrukt => inladen                   
+    sta PLAYER_DATA_1 + PLAYER_AIM, x
+
     lda #FLIP_LEFT          ; kijkt nu naar links (ook als er een muur is: je kijkt wel die kant op)
     sta PLAYER_DATA_1 + PLAYER_FLIP, x ; flip byte juist zetten in player_data
 
@@ -301,6 +372,10 @@ walkSpeed = $01
     lda PLAYER_DATA_1 + PLAYER_BUTTONS, x
     and #PAD_R
     beq @notRight
+
+    lda #PAD_R      ; R is ingedrukt => inladen                        
+    sta PLAYER_DATA_1 + PLAYER_AIM, x
+
     lda #FLIP_RIGHT         ; kijkt nu naar rechts
     sta PLAYER_DATA_1 + PLAYER_FLIP, x
 
@@ -402,5 +477,159 @@ walkSpeed = $01
     lda #PSTATE_IDLE
     jmp set_player_state
 @loop:
+    rts
+.endproc
+
+; give_powerup: geef een speler de powerup (X = offset in player_data)
+.proc give_powerup
+    lda #POWERUP_DURATION
+    sta PLAYER_DATA_1 + PLAYER_POWER_SECS, x
+    lda #0 
+    sta PLAYER_DATA_1 + PLAYER_POWER_FRAMES, x ; frame counter van powerup resetten
+    rts
+.endproc
+
+; player_powerup: powerup-timer aftellen en schieten als A net is ingedrukt
+.proc player_powerup
+    lda PLAYER_DATA_1 + PLAYER_POWER_SECS, x ; 
+    beq @done               ; geen powerup actief als power_secs = 0
+.if ::POWERUP_TEST_MODE = 0
+    inc PLAYER_DATA_1 + PLAYER_POWER_FRAMES, x
+    lda PLAYER_DATA_1 + PLAYER_POWER_FRAMES, x
+    cmp #POWERUP_FPS
+    bcc @canShoot           ; nog geen seconde voorbij
+    lda #0
+    sta PLAYER_DATA_1 + PLAYER_POWER_FRAMES, x
+    dec PLAYER_DATA_1 + PLAYER_POWER_SECS, x
+    beq @done               ; seconden op: powerup voorbij
+.endif
+@canShoot:
+    lda PLAYER_DATA_1 + PLAYER_STATE, x
+    cmp #PSTATE_KNOCKED_DOWN
+    beq @done               ; als player knocked is, disable powerup
+
+    lda PLAYER_DATA_1 + PLAYER_SHOT_DIR, x, 
+    bne @done               ; er is al een projectile!
+
+    lda PLAYER_DATA_1 + PLAYER_PREV_BUTTONS, x ; haal knoppen vorige frame op
+    eor #$FF                ; bits omdraaien => 1 = knop was vorige frame NIET ingedrukt
+    and PLAYER_DATA_1 + PLAYER_BUTTONS, x ; bits overhouden die nu zijn ingedrukt!
+    and #PAD_A ; alleen A bit overhouden
+    beq @done
+
+    lda PLAYER_DATA_1 + PLAYER_AIM, x
+    sta PLAYER_DATA_1 + PLAYER_SHOT_DIR, x ; shot direction schrijven
+    lda PLAYER_DATA_1 + PLAYER_Y, x
+    sta PLAYER_DATA_1 + PLAYER_SHOT_Y, x ; y-pos zetten shot
+    lda PLAYER_DATA_1 + PLAYER_X, x 
+    sta PLAYER_DATA_1 + PLAYER_SHOT_X, x ; x-pos zetten shot!!!
+@done:
+    rts
+.endproc
+
+; player_shot: beweegt het projectiel van 1 speler en controleert muren en tegenstanders
+.proc player_shot
+    lda PLAYER_DATA_1 + PLAYER_SHOT_DIR, x
+    bne @shot_active             ; check als shot_dir = 0
+    rts                     ; geen projectile actief
+@shot_active:
+    and #PAD_U ; is U shot direction?
+    beq @notUp
+    lda PLAYER_DATA_1 + PLAYER_SHOT_Y, x ; y pos inladen
+    sec ; set carry vo aftrekking
+    sbc #SHOT_SPEED ; substract met shot_speed
+    sta PLAYER_DATA_1 + PLAYER_SHOT_Y, x ; y pos schrijven
+@notUp: ; zie bovenste vo uitleg
+    lda PLAYER_DATA_1 + PLAYER_SHOT_DIR, x
+    and #PAD_D
+    beq @notDown
+    lda PLAYER_DATA_1 + PLAYER_SHOT_Y, x
+    clc
+    adc #SHOT_SPEED
+    sta PLAYER_DATA_1 + PLAYER_SHOT_Y, x
+@notDown: ; idem
+    lda PLAYER_DATA_1 + PLAYER_SHOT_DIR, x
+    and #PAD_L
+    beq @notLeft
+    lda PLAYER_DATA_1 + PLAYER_SHOT_X, x
+    sec
+    sbc #SHOT_SPEED
+    sta PLAYER_DATA_1 + PLAYER_SHOT_X, x
+@notLeft:; idem
+    lda PLAYER_DATA_1 + PLAYER_SHOT_DIR, x
+    and #PAD_R
+    beq @notRight
+    lda PLAYER_DATA_1 + PLAYER_SHOT_X, x
+    clc
+    adc #SHOT_SPEED
+    sta PLAYER_DATA_1 + PLAYER_SHOT_X, x
+@notRight:
+
+    lda PLAYER_DATA_1 + PLAYER_SHOT_Y, x
+    clc
+    adc #$05                ; +4 midden, +1 door de OAM-verschuiving
+    lsr
+    lsr
+    lsr
+    tay
+    jsr get_maze_tile_y_index
+    lda PLAYER_DATA_1 + PLAYER_SHOT_X, x
+    clc
+    adc #$04
+    lsr
+    lsr
+    lsr
+    tay
+    lda (temp_calc_buffer), y
+    beq @checkPlayers       ; 0 = vloer: het projectiel vliegt door
+    lda #0
+    sta PLAYER_DATA_1 + PLAYER_SHOT_DIR, x ; muur: projectiel is weg
+    rts
+
+@checkPlayers:
+    stx temp_calc_buffer    ; offset van de schutter bewaren (om zichzelf over te slaan)
+    ldy #0
+@targetLoop:
+    cpy temp_calc_buffer
+    beq @nextTarget         ; dit is de schutter zelf
+    lda PLAYER_DATA_1 + PLAYER_STATE, y
+    cmp #PSTATE_KNOCKED_DOWN
+    beq @nextTarget         ; ligt al neer
+    lda PLAYER_DATA_1 + PLAYER_SHOT_Y, x ; |projectiel-Y - speler-Y| < 8 ?
+    sec
+    sbc PLAYER_DATA_1 + PLAYER_Y, y
+    bcs @yPositive
+    eor #$FF                ; negatief: absolute waarde
+    adc #1
+@yPositive:
+    cmp #8
+    bcs @nextTarget         ; gemist
+    lda PLAYER_DATA_1 + PLAYER_SHOT_X, x ; |projectiel-X - speler-X| < 8 ?
+    sec
+    sbc PLAYER_DATA_1 + PLAYER_X, y
+    bcs @xPositive
+    eor #$FF
+    adc #1
+@xPositive:
+    cmp #8
+    bcs @nextTarget
+    lda #0                  ; geraakt!
+    sta PLAYER_DATA_1 + PLAYER_SHOT_DIR, x
+    txa
+    pha                     ; offset van de schutter bewaren
+    tya
+    tax                     ; X = het doelwit
+    lda #PSTATE_KNOCKED_DOWN
+    jsr set_player_state
+    pla
+    tax                     ; X = weer de schutter
+    rts
+@nextTarget:
+    tya
+    clc
+    adc #PLAYER_SIZE
+    tay
+    cpy #(PLAYER_SIZE * PLAYER_COUNT)
+    bne @targetLoop
     rts
 .endproc
