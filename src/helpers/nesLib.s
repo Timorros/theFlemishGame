@@ -60,12 +60,19 @@ ATTRIBUTE_TABLE_1_ADDRESS = $27C0
 PLAYER_Y           = 0 ; Y-positie
 PLAYER_X           = 1 ; X-positie
 PLAYER_BUTTONS     = 2 ; ingedrukte knoppen (set in gamepad_poll)
-PLAYER_FRAME       = 3 ; animatieframe: 0 = stilstaan, 1-4 = wandelen, 5 = knockeddown
+PLAYER_FRAME       = 3 ; animatieframe: 0 = stilstaan, 1-4 = wandelen, 6 = knockeddown
 PLAYER_TIMER       = 4 ; telt frames tot het volgende animatieframe
 PLAYER_FLIP        = 5 ; $00 = naar rechts kijken, $40 = naar links (gespiegeld)
 PLAYER_STATE       = 6 ; current toestand van de speler
 PLAYER_KNOCKED_TIMER = 7 ; timer vo knockedown
-PLAYER_SIZE        = 8 ; bytes per speler
+PLAYER_PREV_BUTTONS = 8  ; knoppen van de vorige frame, wordt gebruikt vo wand powerup
+PLAYER_AIM         = 9  ; richting waarin geschoten wordt (PAD_U, PAD_D, PAD_L of PAD_R)
+PLAYER_POWER_SECS  = 10 ; time reseterend vo powerup
+PLAYER_POWER_FRAMES = 11 ; telt frames tot 1 seconde
+PLAYER_SHOT_DIR    = 12 ; richting van het projectile (PAD_U/D/L/R), 0 = geen projectiel actief
+PLAYER_SHOT_Y      = 13 ; Y-positie projectile
+PLAYER_SHOT_X      = 14 ; X-positie projectile
+PLAYER_SIZE        = 16 ; total bytes per speler
 PLAYER_COUNT       = 4
 
 ; Toestanden van een speler (los van de game states hierboven)

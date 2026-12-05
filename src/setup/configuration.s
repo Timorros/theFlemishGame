@@ -6,7 +6,7 @@
   .byte $00, $01        ; horizontal mirroring, mapper 0
 
 .segment "TILES"
-.incbin "../../assets/tileSet0312.chr" ; copy binary file
+.incbin "../../assets/tileSet0412.chr" ; copy binary file
 
 .segment "VECTORS"
   ;; When an NMI happens (once per frame if enabled) the label nmi:
@@ -26,7 +26,7 @@
   gamepad_prev: .res 1 ; de gamepad van vorige frame
   gamepad_new: .res 1 ; gamepad van deze frame
 
-  player_data: .res 32 ; 4 spelers x 8 bytes (zie PLAYER_SIZE in nesLib.s)
+  player_data: .res 64 ; 4 spelers x 8 bytes (zie PLAYER_SIZE in nesLib.s)
 
   text_ptr: .res 2     ; ptr naar tekst
   text_ppu: .res 2     ; plek in nametable waar we naartoe schrijven
