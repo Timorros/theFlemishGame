@@ -4,7 +4,7 @@ WALK_ANIM_SPEED = 6 ; hoeveel frames walkanimation blijft staan
 FLIP_LEFT       = $40 ; sprite-attribute bit 6 = horizontaal spiegelen
 FLIP_RIGHT      = $00
 KNOCKED_FRAME    = 6  ; frame D6, E5, F5 in tilesheet
-KNOCKED_DURATION = 60 ; hoeveel frames de speler knocked blijft
+KNOCKED_DURATION = 180 ; hoeveel frames de speler knocked blijft
 
 POWERUP_DURATION   = 10 ; hoe lang de powerup duurt
 POWERUP_FPS       = 60 ; frames per seconde
@@ -228,7 +228,7 @@ push_sprite_indexes_on_stack:
     jsr player_knocked_down
 @next:
     jsr player_powerup ; update player powerup
-    jsr player_shot ; update player wand shot
+    jsr player_shot_update ; update player wand shot
     lda PLAYER_DATA_1 + PLAYER_BUTTONS, x
     sta PLAYER_DATA_1 + PLAYER_PREV_BUTTONS, x ; voor 'net ingedrukt' volgende frame
 
@@ -508,7 +508,7 @@ walkSpeed = $01
     cmp #PSTATE_KNOCKED_DOWN
     beq @done               ; als player knocked is, disable powerup
 
-    lda PLAYER_DATA_1 + PLAYER_SHOT_DIR, x, 
+    lda PLAYER_DATA_1 + PLAYER_SHOT_DIR, x
     bne @done               ; er is al een projectile!
 
     lda PLAYER_DATA_1 + PLAYER_PREV_BUTTONS, x ; haal knoppen vorige frame op
@@ -527,8 +527,8 @@ walkSpeed = $01
     rts
 .endproc
 
-; player_shot: beweegt het projectiel van 1 speler en controleert muren en tegenstanders
-.proc player_shot
+; player_shot_update: beweegt het projectiel van 1 speler en controleert muren en tegenstanders
+.proc player_shot_update
     lda PLAYER_DATA_1 + PLAYER_SHOT_DIR, x
     bne @shot_active             ; check als shot_dir = 0
     rts                     ; geen projectile actief
@@ -563,15 +563,15 @@ walkSpeed = $01
     clc
     adc #SHOT_SPEED
     sta PLAYER_DATA_1 + PLAYER_SHOT_X, x
-@notRight:
+@notRight: ; checken als het muur raakt of speler
 
-    lda PLAYER_DATA_1 + PLAYER_SHOT_Y, x
-    clc
+    lda PLAYER_DATA_1 + PLAYER_SHOT_Y, x ; pak y-positie
+    clc ; clear carry voor optellingen
     adc #$05                ; +4 midden, +1 door de OAM-verschuiving
     lsr
     lsr
-    lsr
-    tay
+    lsr ; delen door 8 => tile-row vo get maze_tile_y_index
+    tay ; naar y voor volgende label
     jsr get_maze_tile_y_index
     lda PLAYER_DATA_1 + PLAYER_SHOT_X, x
     clc
@@ -581,7 +581,7 @@ walkSpeed = $01
     lsr
     tay
     lda (temp_calc_buffer), y
-    beq @checkPlayers       ; 0 = vloer: het projectiel vliegt door
+    beq @checkPlayers       ; 0 = vloer tile=> check als het spelers raakt
     lda #0
     sta PLAYER_DATA_1 + PLAYER_SHOT_DIR, x ; muur: projectiel is weg
     rts
@@ -591,10 +591,10 @@ walkSpeed = $01
     ldy #0
 @targetLoop:
     cpy temp_calc_buffer
-    beq @nextTarget         ; dit is de schutter zelf
+    beq @nextTarget         ; dit is de player die schiet zelf
     lda PLAYER_DATA_1 + PLAYER_STATE, y
     cmp #PSTATE_KNOCKED_DOWN
-    beq @nextTarget         ; ligt al neer
+    beq @nextTarget         ; is al knocked
     lda PLAYER_DATA_1 + PLAYER_SHOT_Y, x ; |projectiel-Y - speler-Y| < 8 ?
     sec
     sbc PLAYER_DATA_1 + PLAYER_Y, y
@@ -613,16 +613,16 @@ walkSpeed = $01
 @xPositive:
     cmp #8
     bcs @nextTarget
-    lda #0                  ; geraakt!
+    lda #0                  ; geraakt
     sta PLAYER_DATA_1 + PLAYER_SHOT_DIR, x
     txa
-    pha                     ; offset van de schutter bewaren
+    pha                     ; offset van de speler zichzelf bewaren
     tya
     tax                     ; X = het doelwit
     lda #PSTATE_KNOCKED_DOWN
     jsr set_player_state
     pla
-    tax                     ; X = weer de schutter
+    tax                     ; X = weer de speler zichzelf
     rts
 @nextTarget:
     tya
