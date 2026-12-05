@@ -32,7 +32,6 @@ txt_menu:     .byte "B: MENU", 0
 	DRAW_TEXT NAMETABLE_ADDR(PAUSE_ROW_TITLE, PAUSE_COL_TITLE), txt_paused
 	DRAW_TEXT NAMETABLE_ADDR(PAUSE_ROW_CONTINUE, PAUSE_COL_TEXT), txt_continue
 	DRAW_TEXT NAMETABLE_ADDR(PAUSE_ROW_MENU, PAUSE_COL_TEXT), txt_menu
-	; TODO: sprites verbergen
 	rts ; terug naar main loop
 .endproc
 

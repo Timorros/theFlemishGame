@@ -26,7 +26,7 @@
  	lda #$00
  	sta PPU_ADDR
 
- 	; empty nametable
+ 	; empty nametabled
  	lda #0
  	ldy #30 ; clear 30 rows
  	rowloop:

@@ -11,6 +11,7 @@
 .include "game/pause_menu.s"
 .include "game/start_menu.s"
 .include "game/player.s"
+.include "game/timer.s"
 
 .include "../assets/palletes.s"
 
@@ -32,3 +33,4 @@
     jsr ppu_update        ; wacht op NMI en zet renderen weer aan
     jmp mainloop
 .endproc
+
