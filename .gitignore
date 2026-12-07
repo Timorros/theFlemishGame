@@ -5,7 +5,8 @@
 
 *.nes
 Mesen/
-.dbg
+*.dbg
+*.lbl
 
 # User-specific files
 *.rsuser
