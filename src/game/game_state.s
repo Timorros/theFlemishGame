@@ -15,6 +15,7 @@ STATE_GAME_WON= 3
 	jsr SR_InitTimer
 	jsr SR_StartTimer
 	jsr initiate_players	;zet de players op vaste plaats declared in player.s
+	jsr init_key
 	lda #STATE_PLAYING
 	sta game_state
 	rts
@@ -74,8 +75,12 @@ not_playing:
 	jmp change_state ; change_state keert zelf terug naar mainloop
 not_pause_pressed:
 ; game logica
+	lda #$00
+	sta oamOffset	  ; make offset 0, so sprites are not added without overriding the previous
 	jsr updatePlayers ; spelers bewegen
 	jsr drawPlayers   ; sprites in OAM zetten
+	jsr update_key	  ; check if a player picks up a key
+	jsr draw_key	  ; add key sprite to oam
 key_taken:
 	jsr SR_UpdateTimer 
 	rts

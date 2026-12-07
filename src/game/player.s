@@ -198,6 +198,7 @@ push_sprite_indexes_on_stack:
     tay ; a weer naar y
     cpy #(PLAYER_SIZE * PLAYER_COUNT) ; check als alle spelers aan beurt zijn geweest
     bne @drawShots
+    stx oamOffset
     rts
 .endproc
 

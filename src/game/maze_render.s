@@ -159,25 +159,25 @@ high_ok:
 
     cmp #MAZE_HEIGHT; check als de current rijhoogte gelijk is aan MAZE_HEIGHT, indien niet gelijk terug naar row_loop en teken volgende rij
     beq :+
+    jsr switch_attribute_table_to_maze
     jmp row_loop
 
-    ;jsr switch_attribute_table_to_maze
     :rts ; alle rijen getekend!
 
 .endproc
-; .proc switch_attribute_table_to_maze
-;     bit PPU_STATUS
-;     lda #>ATTRIBUTE_TABLE_0_ADDRESS
-;     sta PPU_ADDR
-;     lda #<ATTRIBUTE_TABLE_0_ADDRESS
-;     sta PPU_ADDR
-;     ldx #0
-; loop:
-;     lda maze_attributes, x
-;     sta PPU_VRAM_IO
-;     inx
-;     cpx #64
-;     bne loop
-;     rts
-; .endproc
+.proc switch_attribute_table_to_maze
+    bit PPU_STATUS
+    lda #>ATTRIBUTE_TABLE_0_ADDRESS
+    sta PPU_ADDR
+    lda #<ATTRIBUTE_TABLE_0_ADDRESS
+    sta PPU_ADDR
+    ldx #0
+loop:
+    lda maze_attributes, x
+    sta PPU_VRAM_IO
+    inx
+    cpx #64
+    bne loop
+    rts
+.endproc
 

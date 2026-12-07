@@ -12,6 +12,7 @@
 .include "game/start_menu.s"
 .include "game/player.s"
 .include "game/timer.s"
+.include "game/key.s"
 
 .include "../assets/palletes.s"
 
