@@ -52,7 +52,7 @@ logo_tiles:
 	lda #$C0
 	sta PPU_ADDR
 
-	lda #$AA ; ofwel %10101010 (per 4 metatiles, bits 0-1: metatile links boven, bits 2-3: metatile rechtsboven,... ) zo juiste pallette meegeven
+	lda #$FF ; ofwel %11111111 (per 4 metatiles, bits 0-1: metatile links boven, bits 2-3: metatile rechtsboven,... ) zo juiste pallette meegeven
 	ldx #64             ; attribute table is 64 bytes groot (teller)
 loop:
 	sta PPU_VRAM_IO ; schrijf a naar PPU_VRAM_IO (verhoogt het addres zelf met 1 na schrijven)
