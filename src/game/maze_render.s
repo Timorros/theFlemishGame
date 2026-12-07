@@ -5,6 +5,7 @@ TILE_WALL = $80
 TILE_START = $30
 TILE_EXIT = $30
 TILE_UI = $A0
+TILE_UI_BORDER = $B0
 
 .segment "ZEROPAGE"
 
@@ -75,6 +76,18 @@ col_loop:
 
     cmp #UI_BACKGROUND
     beq draw_UI
+
+    cmp #UI_BORDER1
+    beq draw_UI_border1
+
+    cmp #UI_BORDER2
+    beq draw_UI_border2
+
+    cmp #UI_BORDER3
+    beq draw_UI_border3
+
+    cmp #UI_BORDER4
+    beq draw_UI_border4
     
     ; Onbekende waarde
     lda #TILE_FLOOR
@@ -89,6 +102,23 @@ draw_wall:
 draw_UI:
     lda #TILE_UI
     jmp write_tile
+
+draw_UI_border1:
+    lda #TILE_UI_BORDER
+    jmp write_tile
+
+draw_UI_border2:
+    lda #TILE_UI_BORDER +1 
+    jmp write_tile
+
+draw_UI_border3:
+    lda #TILE_UI_BORDER +2
+    jmp write_tile
+
+draw_UI_border4:
+    lda #TILE_UI_BORDER
+    jmp write_tile
+
 draw_start:
     lda #TILE_START
     jmp write_tile
@@ -128,10 +158,11 @@ high_ok:
     lda maze_row
 
     cmp #MAZE_HEIGHT; check als de current rijhoogte gelijk is aan MAZE_HEIGHT, indien niet gelijk terug naar row_loop en teken volgende rij
-    bne row_loop
+    beq :+
+    jmp row_loop
 
     ;jsr switch_attribute_table_to_maze
-    rts ; alle rijen getekend!
+    :rts ; alle rijen getekend!
 
 .endproc
 ; .proc switch_attribute_table_to_maze
