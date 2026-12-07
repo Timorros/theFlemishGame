@@ -4,9 +4,10 @@
 ## Get latest from https://github.com/github/gitignore/blob/main/VisualStudio.gitignore
 
 *.nes
-Mesen/
 *.dbg
 *.lbl
+Mesen/
+
 
 # User-specific files
 *.rsuser
@@ -455,5 +456,6 @@ FodyWeavers.xsd
 .ionide
 
 # End of https://www.toptal.com/developers/gitignore/api/visualstudiocode
+demo.dbg
 demo.dbg
 demo.dbg
