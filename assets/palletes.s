@@ -4,8 +4,8 @@ default_palette:
 ;background tile color palettes
 .byte $0F,$1A,$1A,$37 ; Black, dark green, dark green, light orange
 .byte $0F,$00,$10,$29 ; bg1 green
-.byte $0F,$01,$11,$21 ; bg2 blue
-.byte $0F,$00,$10,$30 ; bg3 greyscale
+.byte $0F,$24,$2C,$27 ; p1 (blue), p2 (purple), p3 (red) | need player colors again for ui
+.byte $0F,$2A,$30,$0F ; p4 (green), white, black
 
 ;sprite color palette
 .byte $0F,$24,$2C,$27 ; p1 (blue), p2 (purple), p3 (red)
@@ -18,8 +18,8 @@ welcome_txt:
 .byte 'W','E','L','C', 'O', 'M', 'E', 'E', 'E',0
 
 maze_attributes:
-.byte $00, $00, $00, $00, $00, $00, $00, $00   ; rij 0-3  (8 blokken van 4 × 4 tiles)
-.byte $00, $00, $00, $00, $00, $00, $00, $00 
+.byte $00, %00000010, $00, %00000010, $00, %00000010, $00, %00000011   ; rij 0-3  (8 blokken van 4 × 4 tiles)
+.byte $00, %00000010, $00, %00000010, $00, %00000010, $00, %00000011   ; rij 0-3  (8 blokken van 4 × 4 tiles)
 .byte $00, $00, $00, $00, $00, $00, $00, $00   ; rij 0-3  (8 blokken van 4 × 4 tiles)
 .byte $00, $00, $00, $00, $00, $00, $00, $00 
 .byte $00, $00, $00, $00, $00, $00, $00, $00   ; rij 0-3  (8 blokken van 4 × 4 tiles)
