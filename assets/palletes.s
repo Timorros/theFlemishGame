@@ -5,7 +5,7 @@ default_palette:
 .byte $0F,$1A,$1A,$37 ; Black, dark green, dark green, light orange
 .byte $0F,$00,$10,$29 ; bg1 green
 .byte $0F,$24,$2C,$27 ; p1 (blue), p2 (purple), p3 (red) | need player colors again for ui
-.byte $0F,$2A,$30,$0F ; p4 (green), white, black
+.byte $0F,$16,$26,$30 ; p4 (green), white, black
 
 ;sprite color palette
 .byte $0F,$24,$2C,$27 ; p1 (blue), p2 (purple), p3 (yellow)
