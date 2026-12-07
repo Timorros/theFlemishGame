@@ -12,9 +12,9 @@ STATE_GAME_WON= 3
 	jsr ppu_off ; renderen uit, zodat we veilig naar de PPU kunnen schrijven
 	jsr clear_nametable
 	jsr draw_maze
-	; TODO: V speler terug op de startpositie zetten
+	jsr SR_InitTimer
+	jsr SR_StartTimer
 	jsr initiate_players	;zet de players op vaste plaats declared in player.s
-	; TODO: timer/score/enz. resetten
 	lda #STATE_PLAYING
 	sta game_state
 	rts
@@ -76,15 +76,15 @@ not_pause_pressed:
 ; game logica
 	jsr updatePlayers ; spelers bewegen
 	jsr drawPlayers   ; sprites in OAM zetten
+key_taken:
+	jsr SR_UpdateTimer 
 	rts
 .endproc
 
-; enter_playing: wordt uitgevoerd bij het hervatten na een pauze
-; Het pauzevakje staat in de nametable over de maze heen, dus we tekenen de maze opnieuw.
+; enter_playing
 .proc enter_playing
 	jsr ppu_off
 	jsr draw_maze
-	; TODO: sprites weer zichtbaar maken (zie enter_paused)
 	rts
 .endproc
 
