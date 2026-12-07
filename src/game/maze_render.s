@@ -134,19 +134,3 @@ high_ok:
     rts ; alle rijen getekend!
 
 .endproc
-; .proc switch_attribute_table_to_maze
-;     bit PPU_STATUS
-;     lda #>ATTRIBUTE_TABLE_0_ADDRESS
-;     sta PPU_ADDR
-;     lda #<ATTRIBUTE_TABLE_0_ADDRESS
-;     sta PPU_ADDR
-;     ldx #0
-; loop:
-;     lda maze_attributes, x
-;     sta PPU_VRAM_IO
-;     inx
-;     cpx #64
-;     bne loop
-;     rts
-; .endproc
-

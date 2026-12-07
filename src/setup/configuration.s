@@ -6,7 +6,7 @@
   .byte $00, $01        ; horizontal mirroring, mapper 0
 
 .segment "TILES"
-.incbin "../../assets/tileSet0412.chr" ; copy binary file
+.incbin "../../assets/tileSetAB.chr" ; copy binary file
 
 .segment "VECTORS"
   ;; When an NMI happens (once per frame if enabled) the label nmi:
@@ -30,6 +30,7 @@
 
   text_ptr: .res 2     ; ptr naar tekst
   text_ppu: .res 2     ; plek in nametable waar we naartoe schrijven
+  ppu_ctrl: .res 1     ; waarde die de NMI in PPU_CONTROL zet (nmi aan en welke tileset)
 
   temp_calc_buffer: .res 2 ; for holding numbers while calculating cuz lots of instr. can use reg. a or memory address or both. only need 1 for the momemt, but could be usefull to have 2 and we have more than enough zeropage left
   

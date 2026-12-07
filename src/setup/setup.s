@@ -58,7 +58,8 @@ vblankwait2:
 	; NES is initialized and ready to begin
 	; - enable the NMI for graphical updates and jump to our main program. Bits 3 and 7 are set in PPU_CTRL.
   ; 3 => tweede pattern table, 7 => PPU start generating NMI-interrupts
-	lda #%10000000
+	lda #%10000000 ; tileset A inladen
+	sta ppu_ctrl 
 	sta PPU_CONTROL
 	jmp main
 .endproc

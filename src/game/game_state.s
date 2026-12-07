@@ -7,10 +7,12 @@ STATE_PAUSED = 2
 STATE_GAME_WON= 3
 
 ; start_new_game: zet alles klaar voor een nieuw spel en start het
-; Gebruikt bij het opstarten en bij 'Restart' in het pauzemenu.
+; wordt gebruikt bij het opstarten en bij restart in pauzemenu.
 .proc start_new_game
 	jsr ppu_off ; renderen uit, zodat we veilig naar de PPU kunnen schrijven
 	jsr clear_nametable
+	lda #CTRL_BG_A ; tileset vo de game (playing)
+	sta ppu_ctrl
 	jsr draw_maze
 	jsr SR_InitTimer
 	jsr SR_StartTimer
@@ -84,6 +86,8 @@ key_taken:
 ; enter_playing
 .proc enter_playing
 	jsr ppu_off
+	lda #CTRL_BG_A
+	sta ppu_ctrl
 	jsr draw_maze
 	rts
 .endproc

@@ -85,3 +85,7 @@ PLAYER_DATA_1 = player_data
 PLAYER_DATA_2 = player_data + PLAYER_SIZE
 PLAYER_DATA_3 = player_data + PLAYER_SIZE * 2
 PLAYER_DATA_4 = player_data + PLAYER_SIZE * 3
+
+; waarden voor ppu_ctrl (bit 7 = NMI aan, bit 4 = achtergrond uit pattern table 0 ($0000) of 1 ($1000))
+CTRL_BG_A = %10000000 ; achtergrond uit tileset A (het spel)
+CTRL_BG_B = %10010000 ; achtergrond uit tileset B (menu-logo)

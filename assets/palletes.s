@@ -4,7 +4,7 @@ default_palette:
 ;background tile color palettes
 .byte $0F,$1A,$1A,$37 ; Black, dark green, dark green, light orange
 .byte $0F,$00,$10,$29 ; bg1 green
-.byte $0F,$01,$11,$21 ; bg2 blue
+.byte $0F,$16,$26,$30 ; bg2 blue
 .byte $0F,$00,$10,$30 ; bg3 greyscale
 
 ;sprite color palette
