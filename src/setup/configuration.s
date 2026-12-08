@@ -35,6 +35,8 @@
   key_state: .res 2      ; byte1: 1:player1, 2:player2, 3:player3, 4:player4, anything else = ypos | byte2: x position of key in world
   temp_calc_buffer: .res 2 ; for holding numbers while calculating cuz lots of instr. can use reg. a or memory address or both. only need 1 for the momemt, but could be usefull to have 2 and we have more than enough zeropage left
   
+  sfx_channel: .res 1; Sound effects channels to use
+
 ; Sprite OAM Data area - copied to VRAM in NMI routine
 .segment "OAM"
     oam: .res 256	; sprite OAM data reserven
@@ -43,7 +45,13 @@
 .segment "BSS"
     palette: .res 32 ; current color palette buffer
 
+
+
 .include "../helpers/nesLib.s" 
+; CA65-specifc config. (famistudio)
+.define FAMISTUDIO_CA65_ZP_SEGMENT ZEROPAGE
+.define FAMISTUDIO_CA65_RAM_SEGMENT BSS
+.define FAMISTUDIO_CA65_CODE_SEGMENT CODE
 
 ; "nes" linker config requires a STARTUP section, even if it's empty
 .segment "STARTUP"

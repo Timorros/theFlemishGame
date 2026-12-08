@@ -61,3 +61,15 @@ vblankwait2:
 	sta PPU_CONTROL
 	jmp main
 .endproc
+
+.proc init_fami_engine
+  lda #1
+  ldx #0
+  ldy #0
+  jsr famistudio_init
+
+  ldx #.lobyte(sounds)
+  ldy #.hibyte(sounds)
+  jsr famistudio_sfx_init
+  rts
+.endproc

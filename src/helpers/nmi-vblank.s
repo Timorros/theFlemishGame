@@ -54,7 +54,8 @@ loop: ; write alle 32 palette values naar vram
   lda ppu_ctrl
   sta PPU_CONTROL       ; zet de basis-nametable (bit 0-1) terug op 0
 
-
+  jsr famistudio_update ; calls famistudio play routine!
+  
   ; enable rendering
   lda #%00011110
   sta PPU_MASK

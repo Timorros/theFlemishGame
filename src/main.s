@@ -4,6 +4,8 @@
 .include "helpers/controllers.s"
 .include "helpers/nmi-vblank.s"
 .include "helpers/ppu.s"
+.segment "CODE"
+  .include "helpers/famistudio_ca65.s"
 
 .include "game/maze.s"
 .include "game/maze_render.s"
@@ -18,6 +20,7 @@
 
 .segment "CODE"
 .proc main
+  jsr init_fami_engine
   ldx #0
   paletteloop:
     lda default_palette, x
