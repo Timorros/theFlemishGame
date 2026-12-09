@@ -103,4 +103,5 @@ CTRL_BG_B = %10010000 ; achtergrond uit tileset B (menu-logo)
   FAMISTUDIO_USE_ARPEGGIO = 1
   FAMISTUDIO_CFG_SMOOTH_VIBRATO = 1
   FAMISTUDIO_USE_RELEASE_NOTES = 1
+  FAMISTUDIO_USE_DELTA_COUNTER = 1   ; check required lijst vo je muziek in de generated files van boven
   FAMISTUDIO_DPCM_OFF = $e000

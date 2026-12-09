@@ -64,12 +64,12 @@ vblankwait2:
 
 .proc init_fami_engine
   lda #1
-  ldx #0
-  ldy #0
+  ldx #.lobyte(music_data_micro_mages)
+  ldy #.hibyte(music_data_micro_mages)
   jsr famistudio_init
 
-  ldx #.lobyte(sounds)
-  ldy #.hibyte(sounds)
-  jsr famistudio_sfx_init
+  ; ldx #.lobyte(sounds)
+  ; ldy #.hibyte(sounds)
+  ; jsr famistudio_sfx_init
   rts
 .endproc

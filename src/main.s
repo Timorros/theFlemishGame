@@ -1,11 +1,13 @@
 .include "setup/configuration.s"
 .include "setup/setup.s"
 
+.include "game/sounds.s"
 .include "helpers/controllers.s"
 .include "helpers/nmi-vblank.s"
 .include "helpers/ppu.s"
 .segment "CODE"
-  .include "helpers/famistudio_ca65.s"
+.include "helpers/famistudio_ca65.s"
+.include "helpers/introMusic.s"
 
 .include "game/maze.s"
 .include "game/maze_render.s"

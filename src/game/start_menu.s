@@ -40,6 +40,9 @@ logo_tiles:
 	jsr set_menu_palette
 	jsr draw_logo
 	DRAW_TEXT NAMETABLE_ADDR(START_ROW_PRESS, START_COL_PRESS), txt_press_start
+
+	lda #0 ; song
+	jsr play_music
 	rts
 .endproc
 
