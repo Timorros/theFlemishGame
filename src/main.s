@@ -16,6 +16,7 @@
 .include "game/start_menu.s"
 .include "game/player.s"
 .include "game/timer.s"
+.include "game/door.s"
 .include "game/key.s"
 .include "game/wand.s"
 
