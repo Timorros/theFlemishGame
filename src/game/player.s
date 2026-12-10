@@ -697,6 +697,14 @@ SR_CheckExit:
     RTS
 
     @CheckPlayerHasKey: ; Open exit, check key
+    pla
+    tay
+    pla
+    tax
+
+    lda PLAYER_DATA_1, x
+    
+
     lda #STATE_START_MENU ; begin in het startmenu
     jsr change_state
     RTS
