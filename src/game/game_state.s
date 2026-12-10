@@ -22,6 +22,7 @@ STATE_GAME_WON= 3
 
 ; run_state: voert de update van de huidige game state uit (1x per frame)
 .proc run_state
+	jsr SR_UpdateRandom ; Random voor een random deur
 	lda game_state ;; laadt huidige game_state in a
 	; vind welke state de huidige is om bijhorende code uit te voeren
 	cmp #STATE_START_MENU
@@ -77,7 +78,8 @@ not_pause_pressed:
 	jsr updatePlayers ; spelers bewegen
 	jsr drawPlayers   ; sprites in OAM zetten
 key_taken:
-	jsr SR_UpdateTimer 
+	jsr SR_UpdateTimer
+	jsr SR_CheckIfTimerDone ; call revealDoor hier
 	rts
 .endproc
 

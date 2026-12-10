@@ -16,8 +16,9 @@ SR_InitTimer:
     sta timer_framesPassed
 
     ; timer start bij 60 seconden
+    lda #2
     sta timer_currentSeconds
-    lda #1
+    lda #0
     sta timer_currentMinutes
 
     lda #%00000000
@@ -59,8 +60,8 @@ SR_InitTimer:
     bne decMinute
     jsr SR_SetTimerDone
     ; TIJDELIJK: HAAL WEG BIJ KEY MECHANIC!!!
-    jsr SR_InitTimer
-    jsr SR_StartTimer
+    ;jsr SR_InitTimer
+    ;jsr SR_StartTimer
     jmp endUpdate
 
     decMinute:
@@ -71,6 +72,14 @@ SR_InitTimer:
     endUpdate:
     RTS
 .endproc
+
+SR_CheckIfTimerDone:
+    lda #%00000001
+    bit timer_flags
+    beq endSR
+    jsr SR_RevealRandomDoor
+    endSR:
+    RTS
 
 SR_StartTimer:
     lda #%00000010 ; set Running bit of timer_flags
@@ -96,6 +105,7 @@ SR_DrawTimer: ; wordt gecalled in nmi-vblank!
     lda #$20
     sta PPU_ADDR
 
+    ; hzooo
     LDA #$00
     STA PPU_SCROLL
     STA PPU_SCROLL

@@ -298,7 +298,11 @@ walkSpeed = $01
     tay         ;move a to y for indexing row adress of maze tiles below
     ;iny
     lda (temp_calc_buffer), y   ;get the tile number (#$00 is walkable space)
+    ;------------------------ ------------------------ ------------------------  begin rare dingen
+    jsr SR_CheckExit ; Check als het spel kan eindigen 
+    ;------------------------ ------------------------ ------------------------   einde rare dingen
     bne @notUp  ;look if tile is walkable: if not don't move up
+    @youCanWalk: ; open exit
     lda PLAYER_DATA_1 + PLAYER_Y, x          ;load y position
     sec         ;set carry to make sbc work
     sbc #walkSpeed              ;move sprite up
@@ -633,3 +637,70 @@ walkSpeed = $01
     bne @targetLoop
     rts
 .endproc
+
+
+SR_CheckExit:
+    cmp #MAZE_EXIT ; Is het een exit tile?
+    bne @EndCheckExit ; als het geen exit tile is
+    ;----------------------------------------------------------------------------------
+    txa ; copy x naar a om naar stack te pushen
+    pha ; push naar stack
+    tya ; hetzelfde met y
+    pha ; hetzelfde met y
+    ;----------------------------------------------------------------------------------
+    ; wel exit tile
+    ; Sla het adres van de tile op in X en Y
+    tya
+    clc
+    adc temp_calc_buffer
+    tax ; X = LOW byte
+
+    lda temp_calc_buffer + 1
+    adc #0 ; add carry
+    tay ; high byte
+    
+    ; Nu is HI in Y en LO in X
+    ;----------------------------------------------------------------------------------
+    ; Check LO tile met LO 1 van doorLocation
+
+    txa ; Load LO in A
+    cmp door_Location ; vergelijk met eerste LO
+    
+    bne @CheckSecondDoor ; niet eerste tile
+    ; Eerste byte is juist
+    
+    tya ; Get HI byte
+    cmp door_Location + 1 ; vergelijk met eerste HI
+    beq @CheckPlayerHasKey ; Exit is open
+
+    ; Gaat automatisch naar CheckSecondDoor
+    ;----------------------------------------------------------------------------------
+    ; Eerste niet juist, tweede tile checken dus
+    @CheckSecondDoor: ; tweede tile checken
+
+    txa ; Haalt low byte opnieuw op
+    cmp door_Location + 2 ; vergelijk met tweede LO
+    bne @CantExit ; Ook niet tweede tile
+    tya ; Haalt high byte op
+    cmp door_Location + 3 ; vergelijk met tweede HI
+    beq @CheckPlayerHasKey ; Exit is open
+
+    ; Gaat automatisch naar CantExit
+    ;----------------------------------------------------------------------------------
+    @CantExit:
+    ; Fix registers
+    pla
+    tay
+    pla
+    tax
+    lda (temp_calc_buffer), y   ;get the tile number again (#$00 is walkable space)
+    RTS
+
+    @CheckPlayerHasKey: ; Open exit, check key
+    lda #STATE_START_MENU ; begin in het startmenu
+    jsr change_state
+    RTS
+
+    @EndCheckExit:
+    lda (temp_calc_buffer), y   ;get the tile number again (#$00 is walkable space)
+    RTS
