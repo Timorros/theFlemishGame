@@ -85,3 +85,23 @@ PLAYER_DATA_1 = player_data
 PLAYER_DATA_2 = player_data + PLAYER_SIZE
 PLAYER_DATA_3 = player_data + PLAYER_SIZE * 2
 PLAYER_DATA_4 = player_data + PLAYER_SIZE * 3
+
+; waarden voor ppu_ctrl (bit 7 = NMI aan, bit 4 = achtergrond uit pattern table 0 ($0000) of 1 ($1000))
+CTRL_BG_A = %10000000 ; achtergrond uit tileset A (het spel)
+CTRL_BG_B = %10010000 ; achtergrond uit tileset B (menu-logo)
+
+;famistudio config
+  FAMISTUDIO_CFG_EXTERNAL = 1
+  FAMISTUDIO_CFG_DPCM_SUPPORT = 1
+  FAMISTUDIO_CFG_SFX_SUPPORT = 1
+  FAMISTUDIO_CFG_SFX_STREAMS = 2
+  FAMISTUDIO_CFG_EQUALIZER = 1
+  FAMISTUDIO_USE_VOLUME_TRACK = 1
+  FAMISTUDIO_USE_PITCH_TRACK = 1
+  FAMISTUDIO_USE_SLIDE_NOTES = 1
+  FAMISTUDIO_USE_VIBRATO = 1
+  FAMISTUDIO_USE_ARPEGGIO = 1
+  FAMISTUDIO_CFG_SMOOTH_VIBRATO = 1
+  FAMISTUDIO_USE_RELEASE_NOTES = 1
+  FAMISTUDIO_USE_DELTA_COUNTER = 1   ; check required lijst vo je muziek in de generated files van boven
+  FAMISTUDIO_DPCM_OFF = $e000

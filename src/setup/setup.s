@@ -55,10 +55,21 @@ clear_oam:
 vblankwait2:
   bit PPU_STATUS
   bpl vblankwait2
-	; NES is initialized and ready to begin
-	; - enable the NMI for graphical updates and jump to our main program. Bits 3 and 7 are set in PPU_CTRL.
   ; 3 => tweede pattern table, 7 => PPU start generating NMI-interrupts
-	lda #%10000000
+	lda #%10000000 ; tileset A inladen
+	sta ppu_ctrl 
 	sta PPU_CONTROL
 	jmp main
+.endproc
+
+.proc init_fami_engine
+  lda #1
+  ldx #.lobyte(music_data_micro_mages)
+  ldy #.hibyte(music_data_micro_mages)
+  jsr famistudio_init
+
+  ; ldx #.lobyte(sounds)
+  ; ldy #.hibyte(sounds)
+  ; jsr famistudio_sfx_init
+  rts
 .endproc

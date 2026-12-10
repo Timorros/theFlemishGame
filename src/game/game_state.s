@@ -7,14 +7,18 @@ STATE_PAUSED = 2
 STATE_GAME_WON= 3
 
 ; start_new_game: zet alles klaar voor een nieuw spel en start het
-; Gebruikt bij het opstarten en bij 'Restart' in het pauzemenu.
+; wordt gebruikt bij het opstarten en bij restart in pauzemenu.
 .proc start_new_game
 	jsr ppu_off ; renderen uit, zodat we veilig naar de PPU kunnen schrijven
 	jsr clear_nametable
+	lda #CTRL_BG_A ; tileset vo de game (playing)
+	sta ppu_ctrl
 	jsr draw_maze
 	jsr SR_InitTimer
 	jsr SR_StartTimer
 	jsr initiate_players	;zet de players op vaste plaats declared in player.s
+	jsr init_key
+	jsr init_wands
 	lda #STATE_PLAYING
 	sta game_state
 	rts
@@ -75,8 +79,14 @@ not_playing:
 	jmp change_state ; change_state keert zelf terug naar mainloop
 not_pause_pressed:
 ; game logica
+	lda #$00
+	sta oamOffset	  ; make offset 0, so sprites are not added without overriding the previous
 	jsr updatePlayers ; spelers bewegen
 	jsr drawPlayers   ; sprites in OAM zetten
+	jsr update_key	  ; check if a player picks up a key
+	jsr draw_key	  ; add key sprite to oam
+	jsr update_wands
+	jsr draw_wands
 key_taken:
 	jsr SR_UpdateTimer
 	jsr SR_CheckIfTimerDone ; call revealDoor hier
@@ -86,6 +96,8 @@ key_taken:
 ; enter_playing
 .proc enter_playing
 	jsr ppu_off
+	lda #CTRL_BG_A
+	sta ppu_ctrl
 	jsr draw_maze
 	rts
 .endproc

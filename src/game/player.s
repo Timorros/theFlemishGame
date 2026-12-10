@@ -8,7 +8,7 @@ KNOCKED_DURATION = 180 ; hoeveel frames de speler knocked blijft
 
 POWERUP_DURATION   = 10 ; hoe lang de powerup duurt
 POWERUP_FPS       = 60 ; frames per seconde
-POWERUP_TEST_MODE = 1  ; vo permenent wand powerup te doen
+POWERUP_TEST_MODE = 0 ; vo permenent wand powerup te doen
 SHOT_SPEED        = 3 
 
 SHOT_TILE         = $91 ; tile van het projectiel in de .chr
@@ -56,16 +56,6 @@ set_players_spawn_pos:
     lda #P4_POSX
     sta PLAYER_DATA_4 + 1
 
-    ; TIJDELIJK: iedereen begint met de wand-powerup. Later: give_powerup bij het oppakken
-    ldx #0
-@givePower:
-    jsr give_powerup
-    txa
-    clc
-    adc #PLAYER_SIZE
-    tax
-    cpx #(PLAYER_SIZE * PLAYER_COUNT)
-    bne @givePower
     rts
 .endproc
 
@@ -198,6 +188,7 @@ push_sprite_indexes_on_stack:
     tay ; a weer naar y
     cpy #(PLAYER_SIZE * PLAYER_COUNT) ; check als alle spelers aan beurt zijn geweest
     bne @drawShots
+    stx oamOffset
     rts
 .endproc
 
@@ -495,18 +486,21 @@ walkSpeed = $01
 
 ; player_powerup: powerup-timer aftellen en schieten als A net is ingedrukt
 .proc player_powerup
+
+;powerup-timer reducen
     lda PLAYER_DATA_1 + PLAYER_POWER_SECS, x ; 
     beq @done               ; geen powerup actief als power_secs = 0
-.if ::POWERUP_TEST_MODE = 0
+
     inc PLAYER_DATA_1 + PLAYER_POWER_FRAMES, x
     lda PLAYER_DATA_1 + PLAYER_POWER_FRAMES, x
     cmp #POWERUP_FPS
     bcc @canShoot           ; nog geen seconde voorbij
+
     lda #0
-    sta PLAYER_DATA_1 + PLAYER_POWER_FRAMES, x
+    sta PLAYER_DATA_1 + PLAYER_POWER_FRAMES, x ; frame counter resetten
     dec PLAYER_DATA_1 + PLAYER_POWER_SECS, x
     beq @done               ; seconden op: powerup voorbij
-.endif
+
 @canShoot:
     lda PLAYER_DATA_1 + PLAYER_STATE, x
     cmp #PSTATE_KNOCKED_DOWN
