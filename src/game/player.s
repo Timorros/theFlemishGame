@@ -293,7 +293,6 @@ walkSpeed = $01
     jsr SR_CheckExit ; Check als het spel kan eindigen 
     ;------------------------ ------------------------ ------------------------   einde rare dingen
     bne @notUp  ;look if tile is walkable: if not don't move up
-    @youCanWalk: ; open exit
     lda PLAYER_DATA_1 + PLAYER_Y, x          ;load y position
     sec         ;set carry to make sbc work
     sbc #walkSpeed              ;move sprite up
@@ -325,6 +324,7 @@ walkSpeed = $01
     tay         ;move a to y for indexing row adress of maze tiles below
     ;iny
     lda (temp_calc_buffer), y   ;get the tile number (#$00 is walkable space)
+    jsr SR_CheckExit
     bne @notDown  ;look if tile is walkable: if not don't move up
     lda PLAYER_DATA_1 + PLAYER_Y, x          ;load y position
     clc         ;clear carry to only add walkspeed
@@ -357,6 +357,7 @@ walkSpeed = $01
     lsr         ;
     tay         ;move a to y for indexing row adress of maze tiles below
     lda (temp_calc_buffer), y   ;get the tile number (#$00 is walkable space)
+    jsr SR_CheckExit
     bne @notLeft  ;look if tile is walkable: if not don't move up
     lda PLAYER_DATA_1 + PLAYER_X, x          ;load y position
     sec         ;set carry to make sbc work
@@ -391,6 +392,7 @@ walkSpeed = $01
     tay         ;move a to y for indexing row adress of maze tiles below
     iny
     lda (temp_calc_buffer), y   ;get the tile number (#$00 is walkable space)
+    jsr SR_CheckExit
     bne @notRight  ;look if tile is walkable: if not don't move up
     lda PLAYER_DATA_1 + PLAYER_X, x          ;load y position
     clc         ;clear carry to only add walkspeed
@@ -696,10 +698,11 @@ SR_CheckExit:
     pla
     tax
 
-    lda PLAYER_DATA_1, x
-    
-
-    lda #STATE_START_MENU ; begin in het startmenu
+    lda PLAYER_DATA_1 + PLAYER_STATE, x
+    cmp key_state
+    bne @EndCheckExit
+    ; SPELER HEEFT GEWONNEN
+    lda #STATE_GAME_WON ; begin in het startmenu
     jsr change_state
     RTS
 

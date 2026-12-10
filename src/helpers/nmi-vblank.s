@@ -46,6 +46,7 @@ loop: ; write alle 32 palette values naar vram
   bcc loop
 
   jsr SR_DrawTimer
+  jsr SR_Check_ShowDoor
   ; scroll resetten (na ALLE PPU-schrijfacties) anders kan beeld verschuiven
   lda PPU_STATUS        ; reset de write-latch
   lda #0
