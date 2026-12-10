@@ -124,7 +124,7 @@ draw_start:
     jmp write_tile
 
 draw_exit:
-    lda #TILE_EXIT
+    jmp draw_wall
 
 write_tile:
     ; Schrijf grafische tile naar PPU

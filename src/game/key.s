@@ -139,6 +139,7 @@ keyAttributes = $00
     clc                     ;
     adc #$01                ;add 1 to make numbering right
     sta key_state           ;save which player posseses the key
+    jsr SR_StartTimer
     lda #$00                ;
     sta key_state + 1       ;empty byte 2 of key_state
     jmp end                 ;job donne

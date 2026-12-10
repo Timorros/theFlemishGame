@@ -16,7 +16,7 @@ SR_InitTimer:
     sta timer_framesPassed
 
     ; timer start bij 60 seconden
-    lda #2
+    lda #1
     sta timer_currentSeconds
     lda #0
     sta timer_currentMinutes
