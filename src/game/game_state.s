@@ -18,6 +18,7 @@ STATE_GAME_WON= 3
 	jsr SR_StartTimer
 	jsr initiate_players	;zet de players op vaste plaats declared in player.s
 	jsr init_key
+	jsr init_wands
 	lda #STATE_PLAYING
 	sta game_state
 	rts
@@ -83,6 +84,8 @@ not_pause_pressed:
 	jsr drawPlayers   ; sprites in OAM zetten
 	jsr update_key	  ; check if a player picks up a key
 	jsr draw_key	  ; add key sprite to oam
+	jsr update_wands
+	jsr draw_wands
 key_taken:
 	jsr SR_UpdateTimer 
 	rts

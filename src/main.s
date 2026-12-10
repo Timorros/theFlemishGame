@@ -17,6 +17,7 @@
 .include "game/player.s"
 .include "game/timer.s"
 .include "game/key.s"
+.include "game/wand.s"
 
 .include "../assets/palletes.s"
 

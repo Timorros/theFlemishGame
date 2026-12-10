@@ -9,9 +9,9 @@ default_palette:
 
 ;sprite color palette
 .byte $0F,$24,$2C,$27 ; p1 (blue), p2 (purple), p3 (yellow)
-.byte $0F,$2A,$30,$0F ; p4 (green), white, black
-.byte $0F,$28,$0f,$00 ; yellow, black
-.byte $0F,$00,$00,$00 ;
+.byte $0F,$2A,$30,$0F ; p4 (green), white, black (mages: faces and hoods)
+.byte $0F,$28,$0f,$00 ; yellow, black (key)
+.byte $0F,$07,$17,$00 ; 
 
 
 welcome_txt:

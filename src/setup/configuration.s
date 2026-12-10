@@ -6,7 +6,7 @@
   .byte $00, $01        ; horizontal mirroring, mapper 0
 
 .segment "TILES"
-.incbin "../../assets/tileSet0712.chr" ; copy binary file
+.incbin "../../assets/tileSet1012.chr" ; copy binary file
 
 .segment "VECTORS"
   ;; When an NMI happens (once per frame if enabled) the label nmi:
@@ -36,6 +36,9 @@
   temp_calc_buffer: .res 3 ; for holding numbers while calculating cuz lots of instr. can use reg. a or memory address or both. only need 1 for the momemt, but could be usefull to have 2 and we have more than enough zeropage left
   
   sfx_channel: .res 1; Sound effects channels to use
+
+  wand_timer: .res 4  ; per wand: 0 = ligt op de map, anders seconden tot hij terugkomt
+  wand_frames: .res 1 ; telt frames tot 1 seconde (voor de respawn van de wands)
 
 ; Sprite OAM Data area - copied to VRAM in NMI routine
 .segment "OAM"
