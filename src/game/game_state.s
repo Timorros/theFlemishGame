@@ -15,7 +15,6 @@ STATE_GAME_WON= 3
 	sta ppu_ctrl
 	jsr draw_maze
 	jsr SR_InitTimer
-	jsr SR_StartTimer
 	jsr initiate_players	;zet de players op vaste plaats declared in player.s
 	jsr init_key
 	jsr init_wands

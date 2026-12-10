@@ -698,8 +698,11 @@ SR_CheckExit:
     pla
     tax
 
-    lda PLAYER_DATA_1 + PLAYER_STATE, x
+    inx
+    txa
+    
     cmp key_state
+
     bne @EndCheckExit
     ; SPELER HEEFT GEWONNEN
     lda #STATE_GAME_WON ; begin in het startmenu
