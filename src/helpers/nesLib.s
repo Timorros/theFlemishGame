@@ -72,6 +72,7 @@ PLAYER_POWER_FRAMES = 11 ; telt frames tot 1 seconde
 PLAYER_SHOT_DIR    = 12 ; richting van het projectile (PAD_U/D/L/R), 0 = geen projectiel actief
 PLAYER_SHOT_Y      = 13 ; Y-positie projectile
 PLAYER_SHOT_X      = 14 ; X-positie projectile
+PLAYER_PALETTE     = 15 ; player pallette
 PLAYER_SIZE        = 16 ; total bytes per speler
 PLAYER_COUNT       = 4
 
