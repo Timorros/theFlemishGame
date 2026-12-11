@@ -4,8 +4,9 @@ door_Tile: .res 1
 doorOptions = 8
 chosenDoor: .res 1
 door_Location: .res 4
+previousDoor_Location: .res 4
 door_LocationPPU: .res 4 ;
-door_flags: .res 1 ; OOOO OOO IsDrawn IsRevealed
+door_flags: .res 1 ; OOOO O ClearPreviousDoor NeedsDraw IsRevealed
 
 
 .segment "CODE"
@@ -40,12 +41,15 @@ SR_UpdateRandom:
 
 
 .proc SR_RevealRandomDoor
-    ; ------ is deur nog nie gerevealed ------
-    lda #%000000001
-    bit door_flags
-    beq :+
-    jmp endSR
-    :
+    ; ------ is deur nog nie gerevealed ------ legacy code, gebruikt als de timer niet opnieuw moet starten
+    ;lda #%000000001
+    ;bit door_flags
+    ;beq :+
+    ;jmp endSR
+    ; hier is er dubbelpunt voor die beq 2 lijnen hierboven
+
+
+    jsr SR_TrySetPreviousDoor ; is er previous door
     ; ------ Genereert random number in range [0, doorOptions[ op basis van door_RandomNumberGen ------
     lda door_RandomNumberGen
     getDoor:
@@ -57,9 +61,6 @@ SR_UpdateRandom:
 
     doorChosen:
         sta chosenDoor
-
-
-
 
     ; ------ START OPTIES ------
     lda chosenDoor
@@ -110,6 +111,7 @@ SR_UpdateRandom:
     ; ------ EINDE OPTIES ------
 
     endSR:
+    ; Zet IsRevealed flag op true
     lda #%000000001
     ora door_flags
     sta door_flags
@@ -117,7 +119,7 @@ SR_UpdateRandom:
 .endproc
 
 SR_Check_ShowDoor:
-        ; ------ is deur gerevealed ------
+    ; ------ is deur gerevealed ------
     lda #%000000001
     bit door_flags
     bne :+
@@ -146,8 +148,75 @@ SR_Check_ShowDoor:
     lda #MAZE_EXIT
     sta PPU_VRAM_IO
 
+    ; ------ check als previous door moet gecleared worden ------
+    lda #%00000100
+    bit door_flags
+    beq @endPreviousDoor
+
+    lda previousDoor_Location + 1 ; HI 1
+    sta PPU_ADDR
+    lda previousDoor_Location ; LO 1
+    sta PPU_ADDR
+
+    lda #TILE_WALL
+    sta PPU_VRAM_IO
+
+    lda previousDoor_Location + 3 ; HI 2
+    sta PPU_ADDR
+    lda previousDoor_Location + 2 ; LO 2
+    sta PPU_ADDR
+    
+    lda #TILE_WALL
+    sta PPU_VRAM_IO
+
+    ; clear previous door flag
+    lda #%11111011
+    and door_flags
+    sta door_flags
+
+
+    @endPreviousDoor:
     ; deur is gedrawed
     lda #%000000010
     ora door_flags
+    sta door_flags
+    RTS
+
+SR_TrySetPreviousDoor:
+    ; ------ is deur gerevealed, anders is er geen deur om te clearen ------
+    lda #%000000001
+    bit door_flags
+    bne :+
+    jmp endSR
+    :
+    ; ------------------------------
+    lda door_LocationPPU
+    sta previousDoor_Location
+
+    lda door_LocationPPU + 1
+    sta previousDoor_Location + 1
+
+    lda door_LocationPPU + 2
+    sta previousDoor_Location + 2
+
+    lda door_LocationPPU + 3
+    sta previousDoor_Location + 3
+
+
+    ; Clear Drawed flag
+    lda #%11111101
+    and door_flags
+    sta door_flags
+
+    ; set clear previous door flag
+    lda #%00000100
+    ora door_flags
+    sta door_flags
+    endSR:
+    RTS
+
+SR_RequestDoorDraw:
+    lda #%11111101
+    and door_flags
     sta door_flags
     RTS

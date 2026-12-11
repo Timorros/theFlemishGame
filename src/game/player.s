@@ -702,17 +702,44 @@ SR_CheckExit:
     RTS
 
     @CheckPlayerHasKey: ; Open exit, check key
+    ; haalt X en Y registers terug op en pushed opnieuw op stack
+    pla
+    tay
+
+    pla
+    tax
+
+    pha ; pushed X opnieuw op stack
+
+    tya ; hetzelfde met y
+    pha
+
+    ; y gebruikt na deze subroutine
+    ; X = speler * player_size
+    ; X in A nu
+    txa
+    ldy #0
+    ; A register = player size index
+    ; Y register = proper player index
+    @GetPlayerIndex:
+    cmp #0
+    beq :+ ; als A register 0 is
+    iny
+    sec ; set carry flag
+    sbc #PLAYER_SIZE
+    jmp @GetPlayerIndex
+
+    : ; Conpare retrieved index with key_state
+    iny ; 0-3 => 1-4 for key_state
+    tya
+    cmp key_state
+    beq @WON
     pla
     tay
     pla
     tax
-
-    inx
-    txa
-    
-    cmp key_state
-
-    bne @EndCheckExit
+    jmp @EndCheckExit
+    @WON:
     ; SPELER HEEFT GEWONNEN
     lda #STATE_GAME_WON ; begin in het startmenu
     jsr change_state
