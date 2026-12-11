@@ -98,6 +98,7 @@ key_taken:
 	lda #CTRL_BG_A
 	sta ppu_ctrl
 	jsr draw_maze
+	jsr SR_RequestDoorDraw
 	rts
 .endproc
 
