@@ -64,6 +64,9 @@ not_paused:
 	jmp enter_playing
 not_playing:
 	; START_MENU en GAME_WON hebben nog geen enter-actie
+	jsr ppu_off
+	jsr clear_nametable
+	jsr enter_game_won
 	rts
 .endproc
 
@@ -100,8 +103,44 @@ key_taken:
 	jsr draw_maze
 	rts
 .endproc
+playerHeight = $40
+.proc enter_game_won
+	ldx #0
 
+	lda #$20
+	pha
+	lda #$40
+	pha
+	lda #$60
+	pha
+	lda #$80
+	pha
+	@loop:
 
+	lda #playerHeight
+	sta player_data, x
+	pla
+	clc
+	adc #$10
+	sta player_data+1, x
+	tax
+	lda #$10
+	txa
+	cpx #$40
+	bne @loop
+
+	lda key_state
+	sec
+	sbc #$01
+	lsr
+	lsr
+	lsr
+	lsr
+	tax
+	lda #playerHeight - 8
+	sta player_data, x
+	rts
+.endproc
 ; ---------------------------------------------------------------
 ; STATE_GAME_WON (nog niet uitgewerkt)
 ; ---------------------------------------------------------------
@@ -110,6 +149,8 @@ key_taken:
 ;  - enter_game_won: ppu_off, clear_nametable, "YOU WIN" tekenen
 ;  - state_game_won: wacht op PAD_START, dan terug naar het startmenu of jsr start_new_game
 .proc state_game_won
+	jsr drawPlayers
+
 	rts
 .endproc
 

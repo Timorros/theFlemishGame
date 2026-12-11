@@ -287,7 +287,6 @@ walkSpeed = $01
     lsr         ;
     lsr         ;
     tay         ;move a to y for indexing row adress of maze tiles below
-    ;iny
     lda (temp_calc_buffer), y   ;get the tile number (#$00 is walkable space)
     ;------------------------ ------------------------ ------------------------  begin rare dingen
     jsr SR_CheckExit ; Check als het spel kan eindigen 
@@ -653,7 +652,7 @@ SR_CheckExit:
 
     lda temp_calc_buffer + 1
     adc #0 ; add carry
-    tay ; high byte
+    tay ; Y = high byte
     
     ; Nu is HI in Y en LO in X
     ;----------------------------------------------------------------------------------
