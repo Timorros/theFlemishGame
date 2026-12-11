@@ -1,7 +1,7 @@
 .segment "CODE"
 .proc init_key
-keyPosy = $70
-keyPosx = $70
+keyPosy = 119
+keyPosx = 124
     lda #keyPosy
     sta key_state
     lda #keyPosx
