@@ -9,8 +9,8 @@ WAND_PICKUP_RANGE    = 8   ; speler en wand zijn 8x8 pixels: verschil < 8 = ze r
 
 .segment "RODATA"
 ; position van elke wand. pixel = tile * 8 
-wand_x: .byte 10*8, 21*8, 10*8, 21*8 
-wand_y: .byte 21*8, 21*8,  9*8,  9*8
+wand_x: .byte (4*8)+4, (15*8)+4, (27*8)-4, (15*8)+4 
+wand_y: .byte 15*8, 18*8,  15*8,  12*8
 
 .segment "CODE"
 
