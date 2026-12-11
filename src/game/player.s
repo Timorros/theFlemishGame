@@ -12,7 +12,7 @@ POWERUP_TEST_MODE = 0 ; vo permenent wand powerup te doen
 SHOT_SPEED        = 3 
 
 SHOT_TILE         = $91 ; tile van het projectiel in de .chr
-SHOT_PALETTE      = 0  ; sprite-palette van het projectiel
+
 
 .segment "CODE"
 .proc initiate_players
@@ -56,6 +56,15 @@ set_players_spawn_pos:
     lda #P4_POSX
     sta PLAYER_DATA_4 + 1
 
+set_player_pallettes:
+    lda #$0
+    sta PLAYER_DATA_1 + 15
+    sta PLAYER_DATA_2 + 15
+    sta PLAYER_DATA_3 + 15
+
+    lda #$1
+    sta PLAYER_DATA_4 + 15
+
     rts
 .endproc
 
@@ -66,6 +75,7 @@ HOOD_SPRITE2 = $E0
 HOOD_SPRITE3 = $F0
 HOOD_SPRITE4 = $D0
 FACE_SPRITE = $C0
+
 
 push_sprite_indexes_on_stack:
     lda #HOOD_SPRITE4        ;push sprite indexes in reverse order on stack to be used later
@@ -84,30 +94,19 @@ push_sprite_indexes_on_stack:
 ; 0 = Y-pos, 1= tilenummer, 2 = attributen (bit 0-1= palet, bit 6 = spiegelen), 3 = x-positie
     lda PLAYER_DATA_1, y ; laadt de y-pos van speler + Y  in A
     sta oam, x           ; load y pos (speler) in byte 0 van huidige sprite in oam
+
     inx ; increment x om positie te verhogen in oam naar byte 1 (tilenummer) 
     pla ; haal de hood (basis frame) van de speler van de stack en steek in A
     clc ; reset de carry vlag naar 0 (voor optelling)    
     ; PLAYER_FRAME is hier een constante (=3) om altijd de huidige playerframe op te halen uit PLAYER_DATA                           
     adc PLAYER_DATA_1 + PLAYER_FRAME, y ; y bepaalt de huidige speler. Nu bevat A het juiste tilenummer (juiste frame)
     sta oam, x      ; tilenummer staat nu in byte 1 van sprite
+
     inx ; attributen
-    tya ;copy y naar a (offset van deze speler in player_data)
-    
-    ; check als in A speler 4 zit? (speler 4 = offset 3 spelers verder)
-    ; speler 4 gebruikt dezelfde hoodtile als speler 1 maar ander palette
-    cmp #(PLAYER_SIZE * 3)    
-    bne :+ ; indien speler 1, 2 of 3, spring naar eerste ":"
-    lda #$01        ;indien speler 4, palette switch naar 1. De palette waarde in de attributebyte is byte 0-1.
-    ora PLAYER_DATA_1 + PLAYER_FLIP, y  ; attribuut byte samenstellen met juiste palette en playerflip van speler (6de byte)
+    lda PLAYER_DATA_1 + PLAYER_PALETTE, y       ; pallette van speler ophalen
+    ora PLAYER_DATA_1 + PLAYER_FLIP, y          ; attribuut byte samenstellen met juiste palette en playerflip van speler (6de byte)
     sta oam, x ; schrijf attribuut byte 
-    jmp :++ ;skip volgende :
-
-    :               ;indien speler 1-3 (attribuut byte opmaken met palette 0)
-    lda #$00
-    ora PLAYER_DATA_1 + PLAYER_FLIP, y; zie code hierboven vo uitleg
-    sta oam, x
-
-    :               ;continue
+   
     inx ; byte 3 => x-pos in oam
     iny ; om byte 1 in player_data te accessen (de x-pos)
     lda PLAYER_DATA_1, y ; x pos in A steken van huidige speler
@@ -154,6 +153,7 @@ push_sprite_indexes_on_stack:
 
     ldy #$00 ; preparen vo drawShots (bij speler 1 beginnen)
 @drawShots: ; over alle shots loopen
+
     lda PLAYER_DATA_1 + PLAYER_SHOT_DIR, y ; PlayerShotDirection ophalen uit playerdata van huidige spelere
     beq @hideShot ; player_shot_dir = 0? => geen projectile aanwezig 
 
@@ -161,11 +161,19 @@ push_sprite_indexes_on_stack:
     sta oam, x ; schrijf y-pos na oam
 
     inx ; tilenummer
-    lda #SHOT_TILE
+    tya             ; Y =0, 16, 32 of 48 (offset van de players in player_data)
+    ;delen door 2 met lsr om 0, 1, 2 of 3 te bekomen voor tileoffset van de shot in de tilemap
+    lsr 
+    lsr
+    lsr
+    lsr
+    clc
+    adc #SHOT_TILE
     sta oam, x ; tile van projectile naar oam schrijven
 
     inx ; attributes (pallete)
-    lda #SHOT_PALETTE
+    tya ;copy y naar a (offset van deze speler in player_data)
+    lda PLAYER_DATA_1 + PLAYER_PALETTE, y
     sta oam, x
 
     inx ; x-pos
@@ -181,6 +189,7 @@ push_sprite_indexes_on_stack:
     inx ; attributes skippen
     inx ; x-pos skippen
     inx ; volgende sprite
+ 
 @nextShot:
     tya ; 
     clc ; clear carry vo berekeningen
