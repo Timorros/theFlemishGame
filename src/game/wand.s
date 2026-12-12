@@ -145,3 +145,50 @@ wand_y: .byte 15*8, 18*8,  15*8,  12*8
     stx oamOffset ; oamOffset updaten
     rts
 .endproc
+
+.proc draw_wands_ui
+; eerst UI vakje start in kollom 4, rij 1. De opvolgende UI vakjes hebben een offset van 8 tiles
+    ldx oamOffset
+    ldy #$00 ; player offset
+@loop:
+    lda PLAYER_DATA_1 + PLAYER_POWER_SECS,y
+    beq @hide
+    ;ypos
+    lda #7
+    sta oam, x
+    ;tilenummer
+    inx
+    lda #WAND_TILE
+    sta oam, x
+    ;attributes
+    inx
+    lda #WAND_PALETTE
+    sta oam, x
+    ; xpos      
+    ;formule (playerOffset*4) + (4*8) = x pos. (oude formule=>  (4 + playerCounter*8)* 8 = x pos))
+    inx
+    tya         ;0, 16, 32, 48
+    asl
+    asl         ; *4 => 0, 64, 128, 192 (offset na UI VAKJE speler 1)
+    adc #(4*8)  ; add UI VAKJE 1
+    sta oam, x
+    inx
+    jmp @nextPlayer
+@hide:
+    lda #$FF                          ; buiten beeld
+    sta oam, x
+    inx
+    inx
+    inx
+    inx
+@nextPlayer:
+    tya 
+    clc
+    adc #PLAYER_SIZE
+    tay 
+    cpy #(PLAYER_SIZE * PLAYER_COUNT)
+    bne @loop
+    stx oamOffset
+    rts
+
+.endproc

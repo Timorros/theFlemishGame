@@ -86,6 +86,7 @@ not_pause_pressed:
 	jsr draw_key	  ; add key sprite to oam
 	jsr update_wands
 	jsr draw_wands
+	jsr draw_wands_ui
 key_taken:
 	jsr SR_UpdateTimer
 	jsr SR_CheckIfTimerDone ; call revealDoor hier
