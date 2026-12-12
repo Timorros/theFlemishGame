@@ -14,8 +14,8 @@ xOffset = $20
 	pha
 	lda #$80
 	pha
-	@loop:
 
+	@loop:
 	lda #playerHeight
 	sta player_data, x
 	pla
@@ -46,7 +46,19 @@ xOffset = $20
 .endproc
 
 .proc state_game_won
+	lda gamepad_new		;start new game with the press of start
+	and #PAD_START		;
+	beq :+				;
+	jmp start_new_game	;
+
+	:
+	jsr draw_podium
+	rts
+.endproc
+
+.proc draw_podium
 	jsr drawPlayers
+
     ldy oamOffset
 
     lda #playerHeight
@@ -58,16 +70,23 @@ xOffset = $20
     lda #$03
     sta oam, y
     iny
-    ldx key_state
-    lda #xOffset
-    clc
-    @multiplication:
-    adc #$20
+
+    ldx key_state		;get x pos of winner
     dex
-    bne @multiplication
-    sta oam, y
+	txa
+	asl					;multiplicate by 16(#bits in player struct)
+	asl					;
+	asl					;
+	asl					;
+	tax
+	inx					;get x component
+	lda player_data, X	;
+	sec					;
+	sbc #$04			;shift half a sprite to the left
+	sta oam, y			;store x pos in oam
     iny
 
+;sprite 2 of podium---------------------------------------------------------------------------------------------------
     lda #playerHeight
     sta oam, y
     iny
@@ -77,18 +96,33 @@ xOffset = $20
     lda #$03
     sta oam, y
     iny
-    ldx key_state
-    lda #xOffset
-    clc
-    @multiplication2:
-    adc #$20
+
+    ldx key_state		;get x pos of winner
     dex
-    bne @multiplication2
-	adc #$08
-    sta oam, y
+	txa
+	asl					;multiplicate by 16(#bits in player struct)
+	asl					;
+	asl					;
+	asl					;
+	tax
+	inx					;get x component
+	lda player_data, X	;
+	clc					;
+	adc #$04			;shift half a sprite to the left
+	sta oam, y			;store x pos in oam
     iny
 
 	tya
 	sta oamOffset
+
+	lda #$FF
+	@loop:
+    sta oam, y          ; Y byte of each sprite
+    iny
+    iny
+    iny
+    iny
+    bne @loop            ; x wraps from 252 to 0 after 64 sprites
+
 	rts
 .endproc
