@@ -16,7 +16,7 @@ SR_InitTimer:
     sta timer_framesPassed ; Timer frames passed is 0 in het begin 
 
     ; Timer start bij 60 seconden
-    lda #2 ; Start seconden, is 0 dus lda #0 moet niet opnieuw
+    lda #1 ; Start seconden, is 0 dus lda #0 moet niet opnieuw
     sta timer_currentSeconds ; Start seconden
     lda #0 ; Start minuten.
     sta timer_currentMinutes ; Start minuten.
@@ -90,78 +90,75 @@ SR_OnTimerZeroEvent:
     jsr SR_StartTimer ; Start de timer opnieuw.
     RTS
 
+; Start de timer.
 SR_StartTimer:
-    lda #%00000010 ; set Running bit of timer_flags
-    ora timer_flags
-    sta timer_flags
+    lda #%00000010 ; Set Running bit of timer_flags
+    ora timer_flags ; Set Running bit of timer_flags
+    sta timer_flags ; Sla de flags terug op in timer_flags
     RTS
 
+; Set de TimerDone flag in timer_flags op 1 en de running flag op 0
 SR_SetTimerDone: 
-    lda #%00000001 ; running false en done true
-    sta timer_flags
+    lda #%00000001 ; Running flag op false en TimerDone flag op true.
+    sta timer_flags ; Sla de flags op in timer_flags
     RTS
 
-SR_DrawTimer: ; wordt gecalled in nmi-vblank!
-    lda game_state
-    cmp #STATE_PLAYING
-    bne ReturnFromTimer
+SR_DrawTimer: ; Wordt gecalled in nmi-vblank!
+    lda game_state ; Haalt de game_state op.
+    cmp #STATE_PLAYING ; Checkt als de state op playing staat.
+    bne ReturnFromTimer ; Branch als het niet op playing staat.
+    ; ------------- Branch skipped: Draw de timer -------------
+    numberZero = $30 ; Start address van de nummers
+    divider = $3A ; Address van de ":"
 
-    numberZero = $30
-    divider = $3A
-
+    ; Start positie waar het moet drawen.
     lda #$20
     sta PPU_ADDR
     lda #($20 + 14)
     sta PPU_ADDR
 
-    ; hzooo
-    LDA #$00
-    STA PPU_SCROLL
-    STA PPU_SCROLL
+    ; ------------- Draw de minuut -------------
+    lda timer_currentMinutes ; Haalt currentMinutes op voor de offset te berekenen
+    clc ; Clear carry flag
+    adc #numberZero ; Voeg het adres toe van numberZero voor het adres van het juiste nummer te krijgen.
 
-    ; Write tile $31
-    ; snap nieee
-    lda timer_currentMinutes
-    clc 
-    adc #numberZero
+    sta PPU_VRAM_IO ; Schrijf naar PPU
 
-    sta PPU_VRAM_IO
+    lda #divider ; Schrijf de ":" naar PPU
+    sta PPU_VRAM_IO ; Schrijf de ":" naar PPU
 
-    lda #divider
-    sta PPU_VRAM_IO
+    ; ------------- Draw de seconden -------------
 
-    ; Start voor seconden
+    JSR SR_GetOffsets ; Bereken de offsets voor de 2 getallen (offset t.o.v numberZero)
 
-    JSR SR_GetOffsets
+    txa ; Kopieer tiental in X register naar A register.
+    clc ; Clear carry flag.
+    adc #numberZero ; Voeg adres van numberZero toe.
+    sta PPU_VRAM_IO ; Schrijf naar PPU.
 
-    txa
-    clc
-    adc #numberZero
-    sta PPU_VRAM_IO
-
-    tya
-    clc
-    adc #numberZero
-    sta PPU_VRAM_IO
+    tya ; Kopieer eenheid in Y register naar A register.
+    clc ; Clear carry flag.
+    adc #numberZero ; Voeg adres van numberZero toe.
+    sta PPU_VRAM_IO ; Schrijf naar PPU.
 ReturnFromTimer:
     RTS
 
 
-; offset in XY registers
+; Bereken de offsets om de getallen te drawen en sla het op in de XY registers. X voor tiental en Y voor eenheid.
 SR_GetOffsets:
-    ldx #0
-    lda timer_currentSeconds
+    ldx #0 ; Gebruik de X register op het tiental te bereken.
+    lda timer_currentSeconds ; Haalt currentSeconds op.
 
     GetTientalOffset:
-    cmp #10
-    BCC GetEenheidOffset
-
-    SEC
-    SBC #10
-    inx
+    cmp #10 ; Vergelijk currentSeconds met 10
+    BCC GetEenheidOffset ; Als het minder is dan 10, bereken de eenheid offset.
+    ; ------------- Branch skipped: Bereken tiental -------------
+    SEC ; Set carry flag
+    SBC #10 ; Verminder A register met 10
+    inx ; Increase tiental met 1.
     
-    JMP GetTientalOffset
+    JMP GetTientalOffset ; Loop tot A register minder is dan 10.
+    ; ------------- Branch taken: Bereken eenheid -------------
     GetEenheidOffset:
-    ; gwn A naar Y register
-    tay
+    tay ; Gewoon A naar Y register kopieren
     RTS
