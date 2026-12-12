@@ -40,10 +40,12 @@ check_paused:
 	bne check_game_won
 	jmp state_paused
 check_game_won:
-	cmp #STATE_GAME_WON			; check als end screen is
-	bne exit
+	cmp #STATE_GAME_WON
+	bne @exit
+	lda #$00
+	sta oamOffset	  ; make offset 0, so sprites are not added without overriding the previous
 	jmp state_game_won
-exit:
+@exit:
 	rts ; doet nog niets lolll
 .endproc
 
@@ -63,6 +65,9 @@ check_playing:
 	bne exit
 	jmp enter_playing
 exit:
+	jsr ppu_off
+	jsr enter_game_won
+	jsr clear_nametable
 	rts
 .endproc
 
@@ -101,17 +106,3 @@ key_taken:
 	jsr SR_RequestDoorDraw
 	rts
 .endproc
-
-
-; ---------------------------------------------------------------
-; STATE_GAME_WON (nog niet uitgewerkt)
-; ---------------------------------------------------------------
-; Plan:
-;  - state_playing roept change_state met STATE_GAME_WON aan als de speler de uitgang bereikt
-;  - enter_game_won: ppu_off, clear_nametable, "YOU WIN" tekenen
-;  - state_game_won: wacht op PAD_START, dan terug naar het startmenu of jsr start_new_game
-.proc state_game_won
-	rts
-.endproc
-
-;  STATE_PAUSED EN ENTER_PAUSED staanin pause_menu.s

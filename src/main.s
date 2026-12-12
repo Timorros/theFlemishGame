@@ -20,6 +20,7 @@
 .include "game/door.s"
 .include "game/key.s"
 .include "game/wand.s"
+.include "game/victory_screen.s"
 
 .include "../assets/palletes.s"
 

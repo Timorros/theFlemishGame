@@ -36,3 +36,18 @@
     tay
     rts
 .endproc
+.proc stop_music
+ sta temp_calc_buffer+2  ;save sound effect number
+    tya 
+    pha
+    txa
+    pha
+
+    jsr famistudio_music_stop
+
+    pla
+    tax
+    pla
+    tay
+    rts
+.endproc
