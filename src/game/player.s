@@ -752,6 +752,8 @@ SR_CheckExit:
     jmp @EndCheckExit
     @WON:
     ; SPELER HEEFT GEWONNEN
+    pla
+    pla
     lda #STATE_GAME_WON ; begin in het startmenu
     jsr change_state
     RTS

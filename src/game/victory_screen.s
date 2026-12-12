@@ -1,4 +1,4 @@
-playerHeight = $40
+playerHeight = $80
 xOffset = $20
 .proc enter_game_won
 	txa
@@ -32,10 +32,10 @@ xOffset = $20
 	lda key_state
 	sec
 	sbc #$01
-	lsr
-	lsr
-	lsr
-	lsr
+	asl
+	asl
+	asl
+	asl
 	tax
 	lda #playerHeight - 8
 	sta player_data, x
@@ -46,12 +46,12 @@ xOffset = $20
 .endproc
 
 .proc state_game_won
-	; lda gamepad_new		;start new game with the press of start
-	; and #PAD_START		;
-	; beq :+				;
-	; jmp start_new_game	;
+	lda gamepad_new		;start new game with the press of start
+	and #PAD_START		;
+	beq :+				;
+	jmp start_new_game	;
 
-	; :
+	:
 	jsr draw_podium
 	rts
 .endproc
@@ -123,6 +123,7 @@ xOffset = $20
     iny
     iny
     bne @loop            ; x wraps from 252 to 0 after 64 sprites
+
 
 	rts
 .endproc

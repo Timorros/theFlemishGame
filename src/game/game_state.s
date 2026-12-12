@@ -46,6 +46,7 @@ not_paused:
 	sta oamOffset	  ; make offset 0, so sprites are not added without overriding the previous
 	jmp state_game_won
 not_game_won:
+	jsr state_game_won
 	rts ; doet nog niets lolll
 .endproc
 
