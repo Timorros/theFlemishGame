@@ -16,9 +16,9 @@ SR_InitTimer:
     sta timer_framesPassed ; Timer frames passed is 0 in het begin 
 
     ; Timer start bij 60 seconden
-    lda #1 ; Start seconden, is 0 dus lda #0 moet niet opnieuw
+    lda #0 ; Start seconden, is 0 dus lda #0 moet niet opnieuw
     sta timer_currentSeconds ; Start seconden
-    lda #0 ; Start minuten.
+    lda #1 ; Start minuten.
     sta timer_currentMinutes ; Start minuten.
 
     lda #%00000000 ; Reset timer flags, timer is nog niet aan het runnen en is nog niet done.
