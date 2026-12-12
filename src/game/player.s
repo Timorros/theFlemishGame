@@ -251,16 +251,23 @@ push_sprite_indexes_on_stack:
 
     cpy #PSTATE_WALKING
     bne @notWalking
+    ; is walking
     lda #1                  ; begin bij frame 1 (start walking frame)
     sta PLAYER_DATA_1 + PLAYER_FRAME, x
     rts
 @notWalking:
     cpy #PSTATE_KNOCKED_DOWN
     bne @idle
+    ; is knocked
     lda #KNOCKED_FRAME      
     sta PLAYER_DATA_1 + PLAYER_FRAME, x
     lda #KNOCKED_DURATION   
     sta PLAYER_DATA_1 + PLAYER_KNOCKED_TIMER, x ; player knocked down duration schrijven
+    ;sfx spelen
+    lda #FAMISTUDIO_SFX_CH1
+    sta sfx_channel
+    lda #SFX_HIT
+    jsr play_sfx
     rts
 @idle:
     lda #0                  ; stilstaan: frame 0
@@ -532,6 +539,11 @@ walkSpeed = $01
     sta PLAYER_DATA_1 + PLAYER_SHOT_Y, x ; y-pos zetten shot
     lda PLAYER_DATA_1 + PLAYER_X, x 
     sta PLAYER_DATA_1 + PLAYER_SHOT_X, x ; x-pos zetten shot!!!
+    
+    lda #FAMISTUDIO_SFX_CH0
+    sta sfx_channel
+    lda #SFX_ATTACK
+    jsr play_sfx
 @done:
     rts
 .endproc

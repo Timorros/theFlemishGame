@@ -1,6 +1,6 @@
 .segment "BSS"
 door_RandomNumberGen: .res 1
-door_Tile: .res 1
+door_Tiles: .res 2
 doorOptions = 8
 chosenDoor: .res 1
 door_Location: .res 4
@@ -10,10 +10,21 @@ door_LocationPPU: .res 4 ;
 door_flags: .res 1 ; OOOO O ClearPreviousDoor NeedsDraw IsRevealed
 
 
+
+
 .segment "CODE"
+;door tiles in de tilemap
+TILE_DOOR_TOP1 = $B4  
+TILE_DOOR_TOP2 = $B5 
+TILE_DOOR_BOTTOM1 = $B8 
+TILE_DOOR_BOTTOM2 = $B9 
+TILE_DOOR_LEFT1 = $BA
+TILE_DOOR_LEFT2 = $BB  
+TILE_DOOR_RIGHT1 = $B6  
+TILE_DOOR_RIGHT2 = $B7
 ; Zet de locatie van de 2 tiles van de deur in door_Location (LO, HI, LO, HI)
 ; Update background
-.macro RevealDoorAt row1, col1, row2, col2
+.macro RevealDoorAt row1, col1, row2, col2, tile1, tile2
 
     lda #<(maze_layout + (row1 * 32) + col1)  ; Adres van tile 1
     sta door_Location ; LO 1
@@ -34,6 +45,11 @@ door_flags: .res 1 ; OOOO O ClearPreviousDoor NeedsDraw IsRevealed
     sta door_LocationPPU + 2 ; LO 2
     lda #>($2000 + (row2 * 32) + col2) ; Adres van tile 2
     sta door_LocationPPU + 3 ; HI 2
+
+    lda #tile1
+    sta door_Tiles
+    lda #tile2
+    sta door_Tiles + 1
 .endmacro
 SR_UpdateRandom:
     inc door_RandomNumberGen ; Increase met 1 elke frame
@@ -78,7 +94,7 @@ SR_UpdateRandom:
     bne :+
     cmp currentDoor_Option
     beq :+
-    RevealDoorAt 2, 12, 2, 13
+    RevealDoorAt 2, 12, 2, 13, TILE_DOOR_TOP1, TILE_DOOR_TOP2
     ldx #0
     stx currentDoor_Option
     jmp endSR
@@ -88,7 +104,7 @@ SR_UpdateRandom:
     bne :+
     cmp currentDoor_Option
     beq :+
-    RevealDoorAt 2, 18, 2, 19
+    RevealDoorAt 2, 18, 2, 19,  TILE_DOOR_TOP1, TILE_DOOR_TOP2
     ldx #1
     stx currentDoor_Option
     jmp endSR
@@ -98,7 +114,7 @@ SR_UpdateRandom:
     bne :+
     cmp currentDoor_Option
     beq :+
-    RevealDoorAt 28, 18, 28, 19
+    RevealDoorAt 28, 18, 28, 19, TILE_DOOR_BOTTOM1, TILE_DOOR_BOTTOM2
     ldx #2
     stx currentDoor_Option
     jmp endSR
@@ -108,7 +124,7 @@ SR_UpdateRandom:
     bne :+
     cmp currentDoor_Option
     beq :+
-    RevealDoorAt 10, 0, 11, 0
+    RevealDoorAt 10, 0, 11, 0, TILE_DOOR_LEFT1, TILE_DOOR_LEFT2
     ldx #3
     stx currentDoor_Option
     jmp endSR
@@ -118,7 +134,7 @@ SR_UpdateRandom:
     bne :+
     cmp currentDoor_Option
     beq :+
-    RevealDoorAt 19, 0, 20, 0
+    RevealDoorAt 19, 0, 20, 0, TILE_DOOR_LEFT1, TILE_DOOR_LEFT2
     ldx #4
     stx currentDoor_Option
     jmp endSR
@@ -128,7 +144,7 @@ SR_UpdateRandom:
     bne :+
     cmp currentDoor_Option
     beq :+
-    RevealDoorAt 10, 31, 11, 31
+    RevealDoorAt 10, 31, 11, 31, TILE_DOOR_RIGHT1, TILE_DOOR_RIGHT2
     ldx #5
     stx currentDoor_Option
     jmp endSR
@@ -139,7 +155,7 @@ SR_UpdateRandom:
     cmp currentDoor_Option
     beq :+
     @option7: ; als de laatste deur 2 keer wordt gekozen na mekaar
-    RevealDoorAt 19, 31, 20, 31
+    RevealDoorAt 19, 31, 20, 31, TILE_DOOR_RIGHT1, TILE_DOOR_RIGHT2
     ldx #6
     stx currentDoor_Option
     jmp endSR
@@ -147,7 +163,7 @@ SR_UpdateRandom:
     :
     cmp currentDoor_Option
     beq @option7
-    RevealDoorAt 28, 12, 28, 13
+    RevealDoorAt 28, 12, 28, 13, TILE_DOOR_BOTTOM1, TILE_DOOR_BOTTOM2
     ; ------ EINDE OPTIES ------
 
     endSR:
@@ -177,7 +193,7 @@ SR_Check_ShowDoor:
     lda door_LocationPPU ; LO 1
     sta PPU_ADDR
 
-    lda #MAZE_EXIT
+    lda door_Tiles
     sta PPU_VRAM_IO
 
     lda door_LocationPPU + 3 ; HI 2
@@ -185,7 +201,7 @@ SR_Check_ShowDoor:
     lda door_LocationPPU + 2 ; LO 2
     sta PPU_ADDR
     
-    lda #MAZE_EXIT
+    lda door_Tiles+1
     sta PPU_VRAM_IO
 
     ; ------ check als previous door moet gecleared worden ------

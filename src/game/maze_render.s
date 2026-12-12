@@ -165,6 +165,7 @@ high_ok:
     :rts ; alle rijen getekend!
 
 .endproc
+; maze_attributes palletes zijn te vinden in palletes.s
 .proc switch_attribute_table_to_maze
     bit PPU_STATUS
     lda #>ATTRIBUTE_TABLE_0_ADDRESS
