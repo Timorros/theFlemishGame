@@ -5,6 +5,7 @@ doorOptions = 8
 chosenDoor: .res 1
 door_Location: .res 4
 previousDoor_Location: .res 4
+currentDoor_Option: .res 1 ; 0-7 welke deur er nu open is
 door_LocationPPU: .res 4 ;
 door_flags: .res 1 ; OOOO O ClearPreviousDoor NeedsDraw IsRevealed
 
@@ -33,10 +34,17 @@ door_flags: .res 1 ; OOOO O ClearPreviousDoor NeedsDraw IsRevealed
     sta door_LocationPPU + 2 ; LO 2
     lda #>($2000 + (row2 * 32) + col2) ; Adres van tile 2
     sta door_LocationPPU + 3 ; HI 2
-
 .endmacro
 SR_UpdateRandom:
-    inc door_RandomNumberGen
+    inc door_RandomNumberGen ; Increase met 1 elke frame
+    ; Vermijd patronen
+    lda door_RandomNumberGen ; Haalt de random number op
+    ; Geen clc omdat het random is dus het moet niet nauwkeurig zijn
+    adc PLAYER_DATA_1 + 1 ; Random variabele
+    adc PLAYER_DATA_1 + 1 + PLAYER_SIZE
+    adc PLAYER_DATA_1 + 1 + PLAYER_SIZE * 2
+    adc PLAYER_DATA_1 + 1 + PLAYER_SIZE * 3
+    sta door_RandomNumberGen
     RTS
 
 
@@ -49,9 +57,10 @@ SR_UpdateRandom:
     ; hier is er dubbelpunt voor die beq 2 lijnen hierboven
 
 
-    jsr SR_TrySetPreviousDoor ; is er previous door
+    jsr SR_TrySetPreviousDoor ; Als er al een deur is geopent, moet die in previousDoor_Location zodat die wordt gesloten
+
     ; ------ Genereert random number in range [0, doorOptions[ op basis van door_RandomNumberGen ------
-    lda door_RandomNumberGen
+    lda door_RandomNumberGen ; Haalt de random number op
     getDoor:
         cmp #doorOptions
         BCC doorChosen; branch if still more
@@ -67,46 +76,77 @@ SR_UpdateRandom:
     ; ------ option 1 ------
     cmp #0
     bne :+
+    cmp currentDoor_Option
+    beq :+
     RevealDoorAt 2, 12, 2, 13
+    ldx #0
+    stx currentDoor_Option
     jmp endSR
     ; ------ option 2 ------
     : 
     cmp #1
     bne :+
+    cmp currentDoor_Option
+    beq :+
     RevealDoorAt 2, 18, 2, 19
+    ldx #1
+    stx currentDoor_Option
     jmp endSR
     ; ------ option 3 ------
     :
     cmp #2
     bne :+
+    cmp currentDoor_Option
+    beq :+
     RevealDoorAt 28, 18, 28, 19
+    ldx #2
+    stx currentDoor_Option
     jmp endSR
     ; ------ option 4 ------
     :
     cmp #3
     bne :+
+    cmp currentDoor_Option
+    beq :+
     RevealDoorAt 10, 0, 11, 0
+    ldx #3
+    stx currentDoor_Option
     jmp endSR
     ; ------ option 5 ------
     :
     cmp #4
     bne :+
-    RevealDoorAt 10, 0, 11, 0
+    cmp currentDoor_Option
+    beq :+
+    RevealDoorAt 19, 0, 20, 0
+    ldx #4
+    stx currentDoor_Option
     jmp endSR
     ; ------ option 6 ------
     :
     cmp #5
     bne :+
+    cmp currentDoor_Option
+    beq :+
     RevealDoorAt 10, 31, 11, 31
+    ldx #5
+    stx currentDoor_Option
     jmp endSR
     ; ------ option 7 ------
     :
     cmp #6
     bne :+
-    RevealDoorAt 10, 31, 11, 31
+    cmp currentDoor_Option
+    beq :+
+    @option7: ; als de laatste deur 2 keer wordt gekozen na mekaar
+    RevealDoorAt 19, 31, 20, 31
+    ldx #6
+    stx currentDoor_Option
     jmp endSR
     ; ------ Laatste optie ------
     :
+    cmp currentDoor_Option
+    beq @option7
     RevealDoorAt 28, 12, 28, 13
     ; ------ EINDE OPTIES ------
 
@@ -181,6 +221,7 @@ SR_Check_ShowDoor:
     ora door_flags
     sta door_flags
     RTS
+
 
 SR_TrySetPreviousDoor:
     ; ------ is deur gerevealed, anders is er geen deur om te clearen ------
