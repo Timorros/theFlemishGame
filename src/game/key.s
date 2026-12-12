@@ -6,6 +6,8 @@ keyPosx = 124
     sta key_state
     lda #keyPosx
     sta key_state + 1
+    lda #0
+    sta has_gameplaymusic_played
     rts
 .endproc
 
@@ -142,9 +144,21 @@ keyAttributes = $00
     jsr SR_StartTimer
     lda #$00                ;
     sta key_state + 1       ;empty byte 2 of key_state
+
+    ;sound effects and music
+    lda #FAMISTUDIO_SFX_CH1
+    sta sfx_channel
+    lda #SFX_KEY
+    jsr play_sfx
+
+    lda has_gameplaymusic_played
+    bne end
+    lda #1 ; song gameplay
+    sta has_gameplaymusic_played
+	jsr play_music
     jmp end                 ;job donne
 
-    checkDowned:
+checkDowned:
     lda key_state           ;get key_state aka who has the key
     sec                     ;
     sbc #$01                ;decrease 1 cuz key_state begins with idx 1
