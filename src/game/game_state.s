@@ -42,8 +42,11 @@ not_playing:
 not_paused:
 	cmp #STATE_GAME_WON
 	bne not_game_won
+	lda #$00
+	sta oamOffset	  ; make offset 0, so sprites are not added without overriding the previous
 	jmp state_game_won
 not_game_won:
+	jsr state_game_won
 	rts ; doet nog niets lolll
 .endproc
 
@@ -64,6 +67,9 @@ not_paused:
 	jmp enter_playing
 not_playing:
 	; START_MENU en GAME_WON hebben nog geen enter-actie
+	jsr ppu_off
+	jsr enter_game_won
+	jsr clear_nametable
 	rts
 .endproc
 
@@ -103,7 +109,6 @@ key_taken:
 	rts
 .endproc
 
-
 ; ---------------------------------------------------------------
 ; STATE_GAME_WON (nog niet uitgewerkt)
 ; ---------------------------------------------------------------
@@ -111,8 +116,6 @@ key_taken:
 ;  - state_playing roept change_state met STATE_GAME_WON aan als de speler de uitgang bereikt
 ;  - enter_game_won: ppu_off, clear_nametable, "YOU WIN" tekenen
 ;  - state_game_won: wacht op PAD_START, dan terug naar het startmenu of jsr start_new_game
-.proc state_game_won
-	rts
-.endproc
+
 
 ;  STATE_PAUSED EN ENTER_PAUSED staanin pause_menu.s

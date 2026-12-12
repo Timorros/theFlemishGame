@@ -32,8 +32,8 @@
   text_ppu: .res 2     ; plek in nametable waar we naartoe schrijven
   ppu_ctrl: .res 1     ; waarde die de NMI in PPU_CONTROL zet (nmi aan en welke tileset)
 
-  key_state: .res 2      ; byte1: 1:player1, 2:player2, 3:player3, 4:player4, anything else = ypos | byte2: x position of key in world
-  temp_calc_buffer: .res 3 ; for holding numbers while calculating cuz lots of instr. can use reg. a or memory address or both. only need 1 for the momemt, but could be usefull to have 2 and we have more than enough zeropage left
+  key_state: .res 2         ; byte1: 1:player1, 2:player2, 3:player3, 4:player4, anything else = ypos | byte2: x position of key in world
+  temp_calc_buffer: .res 3  ; for holding numbers while calculating cuz lots of instr. can use reg. a or memory address or both. only need 1 for the momemt, but could be usefull to have 2 and we have more than enough zeropage left
   
   sfx_channel: .res 1; Sound effects channels to use
   has_gameplaymusic_played: .res 1 ; flag if gameplay music started playing when picking up the key for first time
