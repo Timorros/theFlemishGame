@@ -1,47 +1,47 @@
 playerHeight = $80
 xOffset = $20
 .proc enter_game_won
-	txa
-	pha
+	txa						;save x register
+	pha						;
 
 	ldx #0
 
-	lda #$20
-	pha
-	lda #$40
-	pha
-	lda #$60
-	pha
-	lda #$80
-	pha
+	lda #$20				;pushing space from xOffset to player sprite
+	pha						;
+	lda #$40				;
+	pha						;
+	lda #$60				;
+	pha						;
+	lda #$80				;
+	pha			
 
 	@loop:
-	lda #playerHeight
-	sta player_data, x
-	pla
-	clc
-	adc #xOffset
-	sta player_data+1, x
-	txa
-	clc
-	adc #$10
-	tax
-	cpx #$40
-	bne @loop
+	lda #playerHeight		;ypos is the same for every player
+	sta player_data, x		;escept for the winner which will be changed after this
+	pla						;load next offset from the stack
+	clc						;
+	adc #xOffset			;adding offset on the left
+	sta player_data+1, x	;setting ypos
+	txa						;
+	clc						;
+	adc #$10				;increase x to get to next player data
+	tax						;
+	cpx #$40				;
+	bne @loop				;loop if last player sprite wasn't reached
 
-	lda key_state
-	sec
-	sbc #$01
-	asl
-	asl
-	asl
-	asl
-	tax
-	lda #playerHeight - 8
-	sta player_data, x
+	lda key_state			;set the winner 8 pixels higher
+	sec						;
+	sbc #$01				;
+	asl						;
+	asl						;
+	asl						;
+	asl						;
+	tax						;
+	lda #playerHeight - 8	;
+	sta player_data, x		;
 
 	pla
-	tax
+	tax						;restore x register
 	rts
 .endproc
 
@@ -52,7 +52,7 @@ xOffset = $20
 	jmp start_new_game	;
 
 	:
-	jsr draw_podium
+	jsr draw_podium		;draws the sprites
 	rts
 .endproc
 
@@ -61,13 +61,14 @@ xOffset = $20
 
     ldy oamOffset
 
-    lda #playerHeight
-    sta oam, y
+;draw sprite 1 of podium---------------------------------------------------------------------------------------------------
+    lda #playerHeight	
+    sta oam, y			;write ypos
     iny
     lda #$fe
-    sta oam, y
+    sta oam, y			;write sprite nr.
     iny
-    lda #$03
+    lda #$03			;write color palette
     sta oam, y
     iny
 
@@ -86,9 +87,9 @@ xOffset = $20
 	sta oam, y			;store x pos in oam
     iny
 
-;sprite 2 of podium---------------------------------------------------------------------------------------------------
+;draw sprite 2 of podium---------------------------------------------------------------------------------------------------
     lda #playerHeight
-    sta oam, y
+    sta oam, y			;same as above
     iny
     lda #$ff
     sta oam, y
@@ -113,11 +114,11 @@ xOffset = $20
     iny
 
 	tya
-	sta oamOffset
+	sta oamOffset		;save oam offset just for good measure
 
 	lda #$FF
 	@loop:
-    sta oam, y          ; Y byte of each sprite
+    sta oam, Y			;hiding all the other sprites
     iny
     iny
     iny
