@@ -46,12 +46,12 @@ xOffset = $20
 .endproc
 
 .proc state_game_won
-	lda gamepad_new		;start new game with the press of start
-	and #PAD_START		;
-	beq :+				;
-	jmp start_new_game	;
+	; lda gamepad_new		;start new game with the press of start
+	; and #PAD_START		;
+	; beq :+				;
+	; jmp start_new_game	;
 
-	:
+	; :
 	jsr draw_podium
 	rts
 .endproc

@@ -66,8 +66,8 @@ not_paused:
 	jmp enter_playing
 not_playing:
 	; START_MENU en GAME_WON hebben nog geen enter-actie
-	jsr enter_game_won
 	jsr ppu_off
+	jsr enter_game_won
 	jsr clear_nametable
 	rts
 .endproc
