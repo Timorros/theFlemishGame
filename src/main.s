@@ -7,7 +7,8 @@
 .include "helpers/ppu.s"
 .segment "CODE"
 .include "helpers/famistudio_ca65.s"
-.include "helpers/introMusic.s"
+.include "helpers/musicGenerated.s"
+.include "helpers/sfxGenerated.s"
 
 .include "game/maze.s"
 .include "game/maze_render.s"

@@ -2,23 +2,22 @@
 .segment "RODATA"
 default_palette:
 ;background tile color palettes
-.byte $0F,$1A,$1A,$37 ; Black, dark green, dark green, light orange
-.byte $0F,$00,$10,$29 ; bg1 green
-.byte $0F,$24,$2C,$27 ; p1 (blue), p2 (purple), p3 (red) | need player colors again for ui
-.byte $0F,$16,$26,$30 ; p4 (green), white, black
+.byte $0F,$1A,$17,$27 ; zwart, groen, bruin, geel
+.byte $0F,$00,$17,$27 ; zwart, grijs, bruin, geel
+.byte $0F,$24,$2C,$27 ; zwart, paars, cyan, oranje (colors for ui borders)
+.byte $0F,$16,$26,$30 ; zwart, rood, lichtrood, wit
 
 ;sprite color palette
-.byte $0F,$24,$2C,$27 ; p1 (blue), p2 (purple), p3 (yellow)
-.byte $0F,$2A,$30,$0F ; p4 (green), white, black (mages: faces and hoods)
-.byte $0F,$28,$0f,$00 ; yellow, black (key)
-.byte $0F,$07,$17,$00 ; 
-
+.byte $0F,$24,$2C,$27 ; zwart, paars, cyan, oranje (hoods van p1, p2, p3)
+.byte $0F,$2A,$30,$0F ; zwart, groen, wit, zwart (p4 hood, gezichten)
+.byte $0F,$28,$0F,$00 ; zwart, geel, zwart, donkergrijs (key)
+.byte $0F,$07,$17,$00 ; zwart, donkerbruin, oranje, donkergrijs
 
 welcome_txt:
 .byte 'W','E','L','C', 'O', 'M', 'E', 'E', 'E',0
 
 maze_attributes:
-.byte $00, %00000010, $00, %00000010, $00, %00000010, $00, %00000011   ; rij 0-3  (8 blokken van 4 × 4 tiles)
+.byte $00, %00000010, $00, %00000010, $00, %00000010, $00, %00000000   ; rij 0-3  (8 blokken van 4 × 4 tiles)
 .byte $00, $00, $00, $00, $00, $00, $00, $00   ; rij 0-3  (8 blokken van 4 × 4 tiles)
 .byte $00, $00, $00, $00, $00, $00, $00, $00   ; rij 0-3  (8 blokken van 4 × 4 tiles)
 .byte $00, $00, $00, $00, $00, $00, $00, $00 

@@ -91,6 +91,7 @@ not_pause_pressed:
 	jsr draw_key	  ; add key sprite to oam
 	jsr update_wands
 	jsr draw_wands
+	jsr draw_wands_ui
 key_taken:
 	jsr SR_UpdateTimer
 	jsr SR_CheckIfTimerDone ; call revealDoor hier
@@ -103,6 +104,7 @@ key_taken:
 	lda #CTRL_BG_A
 	sta ppu_ctrl
 	jsr draw_maze
+	jsr SR_RequestDoorDraw
 	rts
 .endproc
 

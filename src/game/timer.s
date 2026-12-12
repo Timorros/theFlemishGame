@@ -16,7 +16,7 @@ SR_InitTimer:
     sta timer_framesPassed
 
     ; timer start bij 60 seconden
-    lda #1
+    lda #2
     sta timer_currentSeconds
     lda #0
     sta timer_currentMinutes
@@ -76,9 +76,16 @@ SR_InitTimer:
 SR_CheckIfTimerDone:
     lda #%00000001
     bit timer_flags
-    beq endSR
-    jsr SR_RevealRandomDoor
-    endSR:
+    beq @endSR
+    jsr SR_OnTimerZeroEvent
+    @endSR:
+    RTS
+
+SR_OnTimerZeroEvent:
+    jsr SR_RevealRandomDoor ; Reveal random door
+    ; Start the timer opnieuw
+    jsr SR_InitTimer
+    jsr SR_StartTimer
     RTS
 
 SR_StartTimer:
@@ -102,7 +109,7 @@ SR_DrawTimer: ; wordt gecalled in nmi-vblank!
 
     lda #$20
     sta PPU_ADDR
-    lda #$20
+    lda #($20 + 14)
     sta PPU_ADDR
 
     ; hzooo

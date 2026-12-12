@@ -5,7 +5,20 @@
 .segment "CODE"
 
 .proc play_sfx
+    sta temp_calc_buffer+9
+    tya
+    pha
+    txa
+    pha
+    lda temp_calc_buffer+9
+    ldx sfx_channel
+    jsr famistudio_sfx_play
 
+    pla
+    tax
+    pla
+    tay
+    rts
 .endproc
 .proc play_music
     sta temp_calc_buffer+2

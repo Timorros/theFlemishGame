@@ -72,6 +72,7 @@ PLAYER_POWER_FRAMES = 11 ; telt frames tot 1 seconde
 PLAYER_SHOT_DIR    = 12 ; richting van het projectile (PAD_U/D/L/R), 0 = geen projectiel actief
 PLAYER_SHOT_Y      = 13 ; Y-positie projectile
 PLAYER_SHOT_X      = 14 ; X-positie projectile
+PLAYER_PALETTE     = 15 ; player pallette
 PLAYER_SIZE        = 16 ; total bytes per speler
 PLAYER_COUNT       = 4
 
@@ -91,6 +92,11 @@ CTRL_BG_A = %10000000 ; achtergrond uit tileset A (het spel)
 CTRL_BG_B = %10010000 ; achtergrond uit tileset B (menu-logo)
 
 ;famistudio config
+  FAMISTUDIO_USE_SLIDE_NOTES = 1
+  FAMISTUDIO_USE_VIBRATO = 1
+  FAMISTUDIO_USE_ARPEGGIO = 1
+  FAMISTUDIO_CFG_SMOOTH_VIBRATO = 1
+  FAMISTUDIO_USE_RELEASE_NOTES = 1
   FAMISTUDIO_CFG_EXTERNAL = 1
   FAMISTUDIO_CFG_DPCM_SUPPORT = 1
   FAMISTUDIO_CFG_SFX_SUPPORT = 1
@@ -98,10 +104,15 @@ CTRL_BG_B = %10010000 ; achtergrond uit tileset B (menu-logo)
   FAMISTUDIO_CFG_EQUALIZER = 1
   FAMISTUDIO_USE_VOLUME_TRACK = 1
   FAMISTUDIO_USE_PITCH_TRACK = 1
-  FAMISTUDIO_USE_SLIDE_NOTES = 1
-  FAMISTUDIO_USE_VIBRATO = 1
-  FAMISTUDIO_USE_ARPEGGIO = 1
-  FAMISTUDIO_CFG_SMOOTH_VIBRATO = 1
-  FAMISTUDIO_USE_RELEASE_NOTES = 1
   FAMISTUDIO_USE_DELTA_COUNTER = 1   ; check required lijst vo je muziek in de generated files van boven
   FAMISTUDIO_DPCM_OFF = $e000
+
+;music
+MUSIC_INTRO = 0
+MUSIC_GAMEPLAY = 1
+
+;sounds
+SFX_ATTACK = 0
+SFX_HIT = 1
+SFX_DOOR = 2
+SFX_KEY = 3
