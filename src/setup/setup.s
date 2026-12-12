@@ -68,8 +68,8 @@ vblankwait2:
   ldy #.hibyte(music_data_micro_mages)
   jsr famistudio_init
 
-  ; ldx #.lobyte(sounds)
-  ; ldy #.hibyte(sounds)
-  ; jsr famistudio_sfx_init
+  ldx #.lobyte(sounds)
+  ldy #.hibyte(sounds)
+  jsr famistudio_sfx_init
   rts
 .endproc
