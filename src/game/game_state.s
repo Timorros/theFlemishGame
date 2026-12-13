@@ -84,8 +84,12 @@ not_playing:
 	jmp change_state ; change_state keert zelf terug naar mainloop
 not_pause_pressed:
 ; game logica
-	lda #$00
+	lda spriteFlickerOffset
+	clc
+	adc #$0c
 	sta oamOffset	  ; make offset 0, so sprites are not added without overriding the previous
+	sta spriteFlickerOffset ; so that all sprites are continuously shifted by 3, so they flicker if 8+ on scan line
+	jsr hide_sprites  ; hide all sprites, so they don't flicker when the player is paused
 	jsr updatePlayers ; spelers bewegen
 	jsr drawPlayers   ; sprites in OAM zetten
 	jsr update_key	  ; check if a player picks up a key

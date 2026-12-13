@@ -58,7 +58,7 @@ xOffset = $20
 
 .proc draw_podium
 	jsr drawPlayers
-
+	
     ldy oamOffset
 
     lda #playerHeight

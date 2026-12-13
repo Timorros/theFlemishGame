@@ -20,6 +20,7 @@
 .segment "ZEROPAGE"
   nmi_ready: .res 1  ; flag for determining if we wanna allow to render display, .res => reserving 1 byte here in zeropage for nmi_ready
   oamOffset: .res 1 ; offset used to get the next empty sprite memory location.
+  spriteFlickerOffset: .res 1 ; offset used to get the next empty sprite memory location for flickering sprites
 
   gamepad: .res 1
   game_state: .res 1 ; in welke state zitten we
