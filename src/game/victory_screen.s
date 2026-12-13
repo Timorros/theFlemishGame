@@ -2,7 +2,7 @@ playerHeight = $80
 xOffset = $20
 
 WON_ROW_TITLE=4 
-WON_COL_TITLE=10
+WON_COL_TITLE=9
 
 WON_ROW_PRESS =25 
 WON_COL_PRESS= 10
