@@ -1,13 +1,13 @@
 ; Define PPU Registers
-PPU_CONTROL = $2000 ; PPU Control Register 1 (Write)
-PPU_MASK = $2001 ; PPU Control Register 2 (Write)
-PPU_STATUS = $2002; PPU Status Register (Read)
-PPU_SPRRAM_ADDRESS = $2003 ; PPU SPR-RAM Address Register (Write)
-PPU_SPRRAM_IO = $2004 ; PPU SPR-RAM I/O Register (Write)
-PPU_SCROLL = $2005 ; PPU VRAM Address Register 1 (Write)
-PPU_ADDR = $2006 ; PPU VRAM Address Register 2 (Write)
-PPU_VRAM_IO = $2007 ; VRAM I/O Register (Read/Write)
-SPRITE_DMA = $4014 ; Sprite DMA Register
+PPU_CONTROL = $2000         ; PPU Control Register 1 (Write)
+PPU_MASK = $2001            ; PPU Control Register 2 (Write)
+PPU_STATUS = $2002          ; PPU Status Register (Read)
+PPU_SPRRAM_ADDRESS = $2003  ; PPU SPR-RAM Address Register (Write)
+PPU_SPRRAM_IO = $2004       ; PPU SPR-RAM I/O Register (Write)
+PPU_SCROLL = $2005          ; PPU VRAM Address Register 1 (Write)
+PPU_ADDR = $2006            ; PPU VRAM Address Register 2 (Write)
+PPU_VRAM_IO = $2007         ; VRAM I/O Register (Read/Write)
+SPRITE_DMA = $4014          ;  Sprite DMA Register
 
 NT_2000 = $00
 NT_2400 = $01
@@ -57,23 +57,23 @@ NAME_TABLE_1_ADDRESS = $2400
 ATTRIBUTE_TABLE_1_ADDRESS = $27C0
 
 ; Structuur van 1 speler 
-PLAYER_Y           = 0 ; Y-positie
-PLAYER_X           = 1 ; X-positie
-PLAYER_BUTTONS     = 2 ; ingedrukte knoppen (set in gamepad_poll)
-PLAYER_FRAME       = 3 ; animatieframe: 0 = stilstaan, 1-4 = wandelen, 6 = knockeddown
-PLAYER_TIMER       = 4 ; telt frames tot het volgende animatieframe
-PLAYER_FLIP        = 5 ; $00 = naar rechts kijken, $40 = naar links (gespiegeld)
-PLAYER_STATE       = 6 ; current toestand van de speler
-PLAYER_KNOCKED_TIMER = 7 ; timer vo knockedown
-PLAYER_PREV_BUTTONS = 8  ; knoppen van de vorige frame, wordt gebruikt vo wand powerup
-PLAYER_AIM         = 9  ; richting waarin geschoten wordt (PAD_U, PAD_D, PAD_L of PAD_R)
-PLAYER_POWER_SECS  = 10 ; time reseterend vo powerup
-PLAYER_POWER_FRAMES = 11 ; telt frames tot 1 seconde
-PLAYER_SHOT_DIR    = 12 ; richting van het projectile (PAD_U/D/L/R), 0 = geen projectiel actief
-PLAYER_SHOT_Y      = 13 ; Y-positie projectile
-PLAYER_SHOT_X      = 14 ; X-positie projectile
-PLAYER_PALETTE     = 15 ; player pallette
-PLAYER_SIZE        = 16 ; total bytes per speler
+PLAYER_Y           = 0    ; Y-positie
+PLAYER_X           = 1    ; X-positie
+PLAYER_BUTTONS     = 2    ; ingedrukte knoppen (set in gamepad_poll)
+PLAYER_ANIM_FRAME  = 3    ; animatieframe: 0 = stilstaan, 1-4 = wandelen, 6 = knockeddown
+PLAYER_ANIM_TIMER  = 4    ; telt frames tot het volgende animatieframe
+PLAYER_FLIP        = 5    ; $00 = naar rechts kijken, $40 = naar links (gespiegeld)
+PLAYER_STATE       = 6    ; current toestand van de speler
+PLAYER_KNOCKED_TIMER = 7  ; timer vo knockedown
+PLAYER_PREV_BUTTONS = 8   ; knoppen van de vorige frame, wordt gebruikt vo wand powerup
+PLAYER_AIM         = 9    ; richting waarin geschoten wordt (PAD_U, PAD_D, PAD_L of PAD_R)
+PLAYER_POWER_SECS  = 10   ; time reseterend vo powerup
+PLAYER_POWER_FRAMES = 11  ; telt frames tot 1 seconde
+PLAYER_SHOT_DIR    = 12   ; richting van het projectile (PAD_U/D/L/R), 0 = geen projectiel actief
+PLAYER_SHOT_Y      = 13   ; Y-positie projectile
+PLAYER_SHOT_X      = 14   ; X-positie projectile
+PLAYER_PALETTE     = 15   ; player pallette
+PLAYER_SIZE        = 16   ; total bytes per speler
 PLAYER_COUNT       = 4
 
 ; Toestanden van een speler (los van de game states hierboven)
