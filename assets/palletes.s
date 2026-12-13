@@ -2,10 +2,10 @@
 .segment "RODATA"
 default_palette:
 ;background tile color palettes
-.byte $0F,$1A,$17,$27 ; zwart, groen, bruin, geel
-.byte $0F,$00,$17,$27 ; zwart, grijs, bruin, geel
+.byte $0F,$1A,$17,$27 ; zwart, groen, bruin, geel  (maze bushes en deur)
+.byte $0F,$00,$17,$27 ; zwart, grijs, bruin, geel  
 .byte $0F,$24,$2C,$27 ; zwart, paars, cyan, oranje (colors for ui borders)
-.byte $0F,$16,$26,$30 ; zwart, rood, lichtrood, wit
+.byte $0F,$16,$26,$30 ; zwart, rood, lichtrood, wit (logo start screen)
 
 ;sprite color palette
 .byte $0F,$24,$2C,$27 ; zwart, paars, cyan, oranje (hoods van p1, p2, p3)

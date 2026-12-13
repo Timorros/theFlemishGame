@@ -1,8 +1,7 @@
-
 ; het logo is een blok van 23 tiles breed en 13 rijen hoog ("Micro", lege rij, "Mazes")
 LOGO_W   = 23
 LOGO_H   = 13
-LOGO_ROW = 4     ; position
+LOGO_ROW = 4   ; position
 LOGO_COL = 4   ; position
 
 ; PRESS START staat onder het logo
@@ -48,34 +47,34 @@ logo_tiles:
 
 ; set_menu_palette: vult de hele attribute table met MENU_PALETTE (renderen moet uit staan)
 .proc set_menu_palette
-	bit PPU_STATUS      ; reset write-latch
+	bit PPU_STATUS      	; reset write-latch
 	; schrijven naar attribute table (nametable 0), begint op 23C0
 	lda #$23
 	sta PPU_ADDR
 	lda #$C0
 	sta PPU_ADDR
 
-	lda #$FF ; ofwel %11111111 (per 4 metatiles, bits 0-1: metatile links boven, bits 2-3: metatile rechtsboven,... ) zo juiste pallette meegeven
+	lda #$FF 			; ofwel %11111111 (per 4 metatiles, bits 0-1: metatile links boven, bits 2-3: metatile rechtsboven,... ) zo juiste pallette meegeven
 	ldx #64             ; attribute table is 64 bytes groot (teller)
 loop:
-	sta PPU_VRAM_IO ; schrijf a naar PPU_VRAM_IO (verhoogt het addres zelf met 1 na schrijven)
-	dex ; x decreasen tot de volledige attribute table aan de beurt is geweest!!!
+	sta PPU_VRAM_IO 	; schrijf a naar PPU_VRAM_IO (verhoogt het addres zelf met 1 na schrijven)
+	dex 				; x decreasen tot de volledige attribute table aan de beurt is geweest!!!
 	bne loop
 	rts
 .endproc
 
 ; draw_logo: tekent het logo rij per rij, renderen moet uit staan
 .proc draw_logo
-	lda #<logo_tiles    ; low byte van het address van logo_tiles
-	sta text_ptr ; in text_ptr opslaan
-	lda #>logo_tiles ; high byte
-	sta text_ptr+1 ; high byte schrijven naar text_ptr+1 => text_ptr bevat nu address naar eerste tile.
-	lda #<NAMETABLE_ADDR(LOGO_ROW, LOGO_COL) ; rekent nametable address uit ($2000 + row * 32 + collumn)
-	sta text_ppu ; remember het nametable address om naar toe te tekenen
+	lda #<logo_tiles    						; low byte van het address van logo_tiles
+	sta text_ptr 								; in text_ptr opslaan
+	lda #>logo_tiles 							; high byte
+	sta text_ptr+1 								; high byte schrijven naar text_ptr+1 => text_ptr bevat nu address naar eerste tile.
+	lda #<NAMETABLE_ADDR(LOGO_ROW, LOGO_COL) 	; rekent nametable address uit ($2000 + row * 32 + collumn)
+	sta text_ppu 								; remember het nametable address om naar toe te tekenen
 	lda #>NAMETABLE_ADDR(LOGO_ROW, LOGO_COL)
 	sta text_ppu+1
 	lda #LOGO_H
-	sta temp_calc_buffer ; row counter (hoeveel rijen er nog moeten)
+	sta temp_calc_buffer 						; row counter (hoeveel rijen er nog moeten)
 row_loop:
 	bit PPU_STATUS      ; reset write-latch
 	; ppu address op begin van de rij zetten
@@ -88,28 +87,28 @@ row_loop:
 col_loop:
 	lda (text_ptr), y   ; leest byte (juiste tile_id) op text_ptr + y
 	sta PPU_VRAM_IO     ; PPU-adres schuift zelf 1 op bij schrijven
-	iny ; volgende kollom
-	cpy #LOGO_W ; check als we al aan de width van logo zitten
-	bne col_loop ; nog niet gelijk aan Logo_w? => Zero flag 0 => branchen terug naar col_loop
+	iny 				; volgende kollom
+	cpy #LOGO_W 		; check als we al aan de width van logo zitten
+	bne col_loop 		; nog niet gelijk aan Logo_w? => Zero flag 0 => branchen terug naar col_loop
 
 	; rij volledig getekend nu, op naar volgende rij door text_ptr + LOGO_W te doen
 	lda text_ptr
 	clc
 	adc #LOGO_W
 	sta text_ptr
-	bcc ptr_ok ; als optelling hoger is dan 255, dan moet high byte ook omhoog. zo niet => branchen
-	inc text_ptr+1 ; highbyte omhoog
+	bcc ptr_ok 			; als optelling hoger is dan 255, dan moet high byte ook omhoog. zo niet => branchen
+	inc text_ptr+1 		; highbyte omhoog
 ptr_ok:
 	; text_ppu += 32 (volgende rij op het scherm)
 	lda text_ppu
 	clc
 	adc #32
 	sta text_ppu
-	bcc ppu_ok ; check als high byte moet verandren
+	bcc ppu_ok 			; check als high byte moet verandren
 	inc text_ppu+1
 ppu_ok:
 	dec temp_calc_buffer ; rij counter naar beneden
-	bne row_loop ; nog niet 0 => volgende rij tekenen
+	bne row_loop 		; nog niet 0 => volgende rij tekenen
 	rts
 .endproc
 

@@ -1,6 +1,10 @@
 playerHeight = $80
 xOffset = $20
 .proc enter_game_won
+	jsr stop_music
+	lda #SFX_DOOR
+	jsr play_sfx
+
 	txa						;save x register
 	pha						;
 
@@ -49,7 +53,8 @@ xOffset = $20
 	lda gamepad_new		;start new game with the press of start
 	and #PAD_START		;
 	beq :+				;
-	jmp start_new_game	;
+	lda #STATE_START_MENU
+	jmp change_state;
 
 	:
 	jsr draw_podium		;draws the sprites
