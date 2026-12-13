@@ -42,17 +42,15 @@ row_loop: ; per rij spring je naar hier terug
 
     ;ppu address instellen  
     lda maze_ppu+1
-    sta PPU_ADDR     ; high byte eerst
+    sta PPU_ADDR        ; high byte eerst
     lda maze_ppu
-    sta PPU_ADDR      ; dan low byte
-
+    sta PPU_ADDR        ; dan low byte
 
     ; Begin bij kolom 0
     lda #$00
     sta maze_col
 
 col_loop:
-
     ; Lees maze-cel (de huidige cel uit maze_layout) en telt y er bij op
     ldy #$00
     lda (maze_ptr),y
@@ -132,14 +130,12 @@ write_tile:
 
     ; Verhoog maze-pointer (cel uit maze_layout) zodat je volgende cel leest 
     inc maze_ptr
-    bne pointer_ok ; safety measure als lowbuyte over $FF loopt, highbyte moet dan ook omhoog
-    inc maze_ptr+1
+    bne :+              ; safety measure als lowbyte over $FF loopt, highbyte moet dan ook omhoog
+    inc maze_ptr+1      ; higbyte omhoog
 
-pointer_ok:
-
+    :
     ; tell een collum erbij en check als je aan mazewidth zit, zoniet spring je terug naar col_loop en teken je volgende kollom
     inc maze_col
-
     lda maze_col
     cmp #MAZE_WIDTH
     bne col_loop
@@ -149,23 +145,23 @@ pointer_ok:
     clc
     adc #32
     sta maze_ppu
-    bcc high_ok
+    bcc increase_row     ; branch if carry clear 
     ; bij rij 7, want low-byte is dan vol, highbyte plus 1!
     inc maze_ppu+1
 
-high_ok:
+increase_row:
     inc maze_row
     lda maze_row
-
-    cmp #MAZE_HEIGHT; check als de current rijhoogte gelijk is aan MAZE_HEIGHT, indien niet gelijk terug naar row_loop en teken volgende rij
-    beq :+
-    jsr switch_attribute_table_to_maze
+    cmp #MAZE_HEIGHT    ; check als de current rijhoogte gelijk is aan MAZE_HEIGHT, indien niet gelijk terug naar row_loop en teken volgende rij
+    beq exit
     jmp row_loop
-
-    :rts ; alle rijen getekend!
+exit:
+    jsr switch_attribute_table_to_maze
+    rts                 ; alle rijen getekend!
 
 .endproc
-; maze_attributes palletes zijn te vinden in palletes.s
+; maze_attributes gebruikte palletes zijn te vinden in palletes.s
+; laad attributes van de background in
 .proc switch_attribute_table_to_maze
     bit PPU_STATUS
     lda #>ATTRIBUTE_TABLE_0_ADDRESS

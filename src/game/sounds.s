@@ -5,23 +5,23 @@
 .segment "CODE"
 
 .proc play_sfx
-    sta temp_calc_buffer+9
-    tya
+    sta temp_calc_buffer+2 ; save sound effect number
+    tya                    ; save current register values
     pha
-    txa
-    pha
-    lda temp_calc_buffer+9
-    ldx sfx_channel
-    jsr famistudio_sfx_play
+    txa                    ; idem
+    pha                     
+    lda temp_calc_buffer+2  ; get sound effect number
+    ldx sfx_channel         ; choose channel to play sound effect on
+    jsr famistudio_sfx_play ; execute famistudio code to play sound
 
-    pla
+    pla                     ; register values terug zetten
     tax
     pla
     tay
     rts
 .endproc
-.proc play_music
-    sta temp_calc_buffer+2
+.proc play_music ; zelfde comments als play_sfx
+    sta temp_calc_buffer+2  ;save sound effect number
     tya 
     pha
     txa
@@ -29,6 +29,21 @@
 
     lda temp_calc_buffer+2
     jsr famistudio_music_play
+
+    pla
+    tax
+    pla
+    tay
+    rts
+.endproc
+.proc stop_music
+ sta temp_calc_buffer+2  ;save sound effect number
+    tya 
+    pha
+    txa
+    pha
+
+    jsr famistudio_music_stop
 
     pla
     tax

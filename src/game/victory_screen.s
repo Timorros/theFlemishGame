@@ -1,6 +1,29 @@
 playerHeight = $80
 xOffset = $20
+
+WON_ROW_TITLE=4 
+WON_COL_TITLE=10
+
+WON_ROW_PRESS =25 
+WON_COL_PRESS= 10
+
+WON_ROW_SCORE = 18      ; score onder de spelers
+
+
+.segment "RODATA"
+txt_win_press: .byte "PRESS START", 0
+txt_win_title: .byte "MAZE ESCAPED", 0
+
+.segment "CODE"
 .proc enter_game_won
+	jsr stop_music
+	lda #SFX_DOOR
+	jsr play_sfx
+
+	jsr add_win_score
+	jsr draw_text
+
+
 	txa						;save x register
 	pha						;
 
@@ -40,6 +63,8 @@ xOffset = $20
 	lda #playerHeight - 8	;
 	sta player_data, x		;
 
+	jsr draw_win_scores
+
 	pla
 	tax						;restore x register
 	rts
@@ -49,7 +74,8 @@ xOffset = $20
 	lda gamepad_new		;start new game with the press of start
 	and #PAD_START		;
 	beq :+				;
-	jmp start_new_game	;
+	lda #STATE_CREDITS
+	jmp change_state;
 
 	:
 	jsr draw_podium		;draws the sprites
@@ -127,4 +153,56 @@ xOffset = $20
 
 
 	rts
+.endproc
+
+.proc draw_text
+	DRAW_TEXT NAMETABLE_ADDR(WON_ROW_PRESS, WON_COL_PRESS), txt_win_press
+	DRAW_TEXT NAMETABLE_ADDR(WON_ROW_TITLE, WON_COL_TITLE), txt_win_title
+	rts
+.endproc
+
+; add_win_score: de winnaar krijgt +1 score
+.proc add_win_score
+    txa                         ; X bewaren
+    pha
+    ldx key_state               ; 1-4
+    dex                         ; => 0-3 (index player_score)
+    lda player1_score, x
+    cmp #9						; 9 is max
+    bcs @done                   
+    inc player1_score, x
+@done:
+    pla
+    tax                         ; X terug zetten
+    rts
+.endproc
+
+; draw_win_scores: tekent de score van elke speler
+.proc draw_win_scores
+    ldx #0                      ; X = offset in player_data
+    ldy #0                      ; Y = 0-3 = index in de scores (player_score)
+@loop:
+	;address in ppu is 16 bits dus eerst highy byte dan low byte
+    lda PPU_STATUS              ; reset de write-latch
+    lda #>NAMETABLE_ADDR(WON_ROW_SCORE, 0) ; calculate nametable address en pak highbyte, highbyte hangt enkel van row af, collumn zal deze niet increasen
+    sta PPU_ADDR                ; store high byte 
+    lda player_data + PLAYER_X, x ; x-pos van de speler nemen
+    lsr
+    lsr
+    lsr                         ; delen door 8 = tilekolom
+    clc
+    adc #<NAMETABLE_ADDR(WON_ROW_SCORE, 0) ; tileKollom + low byte van begin van rij
+    sta PPU_ADDR                ; low byte
+    lda player1_score, y		; score ophalen
+    clc
+    adc #$30                    ; 0 is is tile 30 in tilemap + score = juiste tile
+    sta PPU_VRAM_IO				; schrijf tile
+    txa							
+    clc							
+    adc #PLAYER_SIZE            ; volgende speler
+    tax
+    iny
+    cpy #PLAYER_COUNT			; check alle spelers aan de beurt
+    bne @loop
+    rts					
 .endproc
