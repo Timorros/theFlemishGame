@@ -41,6 +41,11 @@
   wand_timer: .res 4  ;  per wand: 0 = ligt op de map, anders seconden tot hij terugkomt
   wand_frames: .res 1 ; telt frames tot 1 seconde (voor de respawn van de wands)
 
+  player1_score: .res 1
+  player2_score: .res 1
+  player3_score: .res 1
+  player4_score: .res 1
+
 ; Sprite OAM Data area - copied to VRAM in NMI routine
 .segment "OAM"
     oam: .res 256	; sprite OAM data reserven

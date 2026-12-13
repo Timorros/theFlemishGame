@@ -5,6 +5,7 @@ STATE_START_MENU = 0;
 STATE_PLAYING = 1
 STATE_PAUSED = 2
 STATE_GAME_WON= 3
+STATE_CREDITS = 4
 
 ; start_new_game: zet alles klaar voor een nieuw spel (na de start menu) en start het
 ; wordt gebruikt na klikken start in main menu
@@ -41,12 +42,16 @@ check_paused:
 	jmp state_paused
 check_game_won:
 	cmp #STATE_GAME_WON
-	bne @exit
+	bne check_credits
 	lda #$00
 	sta oamOffset	  ; make offset 0, so sprites are not added without overriding the previous
 	jmp state_game_won
+check_credits:
+	cmp #STATE_CREDITS
+	bne @exit
+	jmp state_credits ; in credits_screen.s
 @exit:
-	rts ; doet nog niets lolll
+	rts
 .endproc
 
 ; change_state: wissel naar een andere toestand en voor enter instructie van die state uit
@@ -62,12 +67,16 @@ check_paused:
 	jmp enter_paused		; in pause_menu.s
 check_playing:
 	cmp #STATE_PLAYING
-	bne exit
+	bne check_credits
 	jmp enter_playing
+check_credits:
+	cmp #STATE_CREDITS
+	bne exit
+	jmp enter_credits  ; in credits_screen.s
 exit:
 	jsr ppu_off
-	jsr enter_game_won
 	jsr clear_nametable
+	jsr enter_game_won
 	rts
 .endproc
 
