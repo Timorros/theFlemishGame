@@ -14,7 +14,8 @@ STATE_GAME_WON= 3
 	lda #CTRL_BG_A ; tileset vo de game (playing)
 	sta ppu_ctrl
 	jsr draw_maze
-	jsr SR_InitTimer
+	jsr SR_InitDoor ; Initialiseer variabelen voor de deur.
+	jsr SR_InitTimer ; Initialiseer variabelen voor de timer.
 	jsr initiate_players	;zet de players op vaste plaats declared in player.s
 	jsr init_key
 	jsr init_wands

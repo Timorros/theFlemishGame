@@ -654,17 +654,17 @@ walkSpeed = $01
     rts
 .endproc
 
-
+; Check als de tile een exit tile is, als het zo is, check als de speler de sleutel heeft op te winnen.
 SR_CheckExit:
     cmp #MAZE_EXIT ; Is het een exit tile?
-    bne @EndCheckExit ; als het geen exit tile is
+    bne @EndCheckExit ; Branch als het geen exit tile is.
     ;----------------------------------------------------------------------------------
     txa ; copy x naar a om naar stack te pushen
     pha ; push naar stack
     tya ; hetzelfde met y
     pha ; hetzelfde met y
     ;----------------------------------------------------------------------------------
-    ; wel exit tile
+    ; Wel exit tile.
     ; Sla het adres van de tile op in X en Y
     tya
     clc
@@ -677,28 +677,29 @@ SR_CheckExit:
     
     ; Nu is HI in Y en LO in X
     ;----------------------------------------------------------------------------------
+    ; Vergelijk de bytes in X and Y met doorLocation
     ; Check LO tile met LO 1 van doorLocation
 
     txa ; Load LO in A
-    cmp door_Location ; vergelijk met eerste LO
+    cmp door_Location ; Vergelijk met eerste LO
     
-    bne @CheckSecondDoor ; niet eerste tile
+    bne @CheckSecondDoor ; Branch als het niet de eerste tile is.
     ; Eerste byte is juist
     
     tya ; Get HI byte
-    cmp door_Location + 1 ; vergelijk met eerste HI
+    cmp door_Location + 1 ; Vergelijk met eerste HI
     beq @CheckPlayerHasKey ; Exit is open
-
+    ; Niet gelijk.
     ; Gaat automatisch naar CheckSecondDoor
     ;----------------------------------------------------------------------------------
     ; Eerste niet juist, tweede tile checken dus
     @CheckSecondDoor: ; tweede tile checken
 
     txa ; Haalt low byte opnieuw op
-    cmp door_Location + 2 ; vergelijk met tweede LO
+    cmp door_Location + 2 ; Vergelijk met tweede LO
     bne @CantExit ; Ook niet tweede tile
     tya ; Haalt high byte op
-    cmp door_Location + 3 ; vergelijk met tweede HI
+    cmp door_Location + 3 ; Vergelijk met tweede HI
     beq @CheckPlayerHasKey ; Exit is open
 
     ; Gaat automatisch naar CantExit

@@ -20,6 +20,7 @@ TILE_DOOR_LEFT1 = $BA
 TILE_DOOR_LEFT2 = $BB  
 TILE_DOOR_RIGHT1 = $B6  
 TILE_DOOR_RIGHT2 = $B7
+
 ; Zet de locatie van de 2 tiles van de deur in door_Location (LO 1, HI 1, LO 2, HI 3)
 ; Update background
 .macro RevealDoorAt row1, col1, row2, col2, tile1, tile2
@@ -50,6 +51,34 @@ TILE_DOOR_RIGHT2 = $B7
     lda #tile2
     sta door_Tiles + 1
 .endmacro
+
+; Initialiseer de waarden van de variabelen op 0.
+SR_InitDoor:
+    lda #0
+
+    sta chosenDoor
+    sta currentDoor_Option
+    sta door_flags
+
+    sta door_Location
+    sta door_Location + 1
+    sta door_Location + 2
+    sta door_Location + 3
+
+    sta door_LocationPPU
+    sta door_LocationPPU + 1
+    sta door_LocationPPU + 2
+    sta door_LocationPPU + 3
+
+    sta previousDoor_Location
+    sta previousDoor_Location + 1
+    sta previousDoor_Location + 2
+    sta previousDoor_Location + 3
+
+    sta door_Tiles
+    sta door_Tiles + 1
+
+    RTS
 
 ; Update het random getal.
 SR_UpdateRandom:
