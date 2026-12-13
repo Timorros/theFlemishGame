@@ -46,7 +46,7 @@ txt_win_title: .byte "MAZE ESCAPED", 0
 	adc #xOffset			;adding offset on the left
 	sta player_data+1, x	;setting ypos
 	lda #$00
-	sta player_data + PLAYER_FRAME , x
+	sta player_data + PLAYER_ANIM_FRAME , x
 
 	txa						;
 	clc						;
