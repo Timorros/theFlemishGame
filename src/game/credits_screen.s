@@ -11,10 +11,10 @@ CREDITS_ROW_NAME1   = 11
 CREDITS_COL_NAME1   = 4
 
 CREDITS_ROW_NAME2   = 13
-CREDITS_COL_NAME2   = 7
+CREDITS_COL_NAME2   = 5
 
 CREDITS_ROW_NAME3   = 15
-CREDITS_COL_NAME3   = 5
+CREDITS_COL_NAME3   = 7
 
 CREDITS_ROW_REF1    = 20
 CREDITS_COL_REF1    = 8
@@ -29,8 +29,8 @@ CREDITS_COL_PRESS   = 10
 txt_credits_title:  .byte "MICRO MAZES", 0
 txt_credits_made:   .byte "MADE BY", 0
 txt_credits_name1:  .byte "ALEXANDER VANNIEUWKERKE", 0
-txt_credits_name2:  .byte "JUSTICE CALLEWAERT", 0
-txt_credits_name3:  .byte "ARTHUR VAN DEN BERGHE", 0
+txt_credits_name2:  .byte "ARTHUR VAN DEN BERGHE", 0
+txt_credits_name3:  .byte "JUSTICE CALLEWAERT", 0
 txt_credits_ref1:   .byte "SPRITES / MUSIC", 0
 txt_credits_ref2:   .byte "FROM MICRO MAGES", 0
 txt_credits_press:  .byte "PRESS START", 0
