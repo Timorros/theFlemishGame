@@ -15,3 +15,5 @@ There are wands scattered around the map, when you use them you shoot a magic ba
 Stunned players drop the key if they have it.<br>
 When a player has the key a timer of 1 minute starts after which the door leading to victory is revealed.<br>
 When revealed the door will change location every minute.
+
+https://github.com/Timorros/theFlemishGame
