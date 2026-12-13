@@ -16,20 +16,23 @@ xOffset = $20
 	pha
 
 	@loop:
-	lda #playerHeight
+	lda #playerHeight					;placing the players in line and load idle sprite instead of keeping last showed sprite
 	sta player_data, x
 	pla
 	clc
 	adc #xOffset
 	sta player_data+1, x
+	lda #$00
+	sta player_data + PLAYER_FRAME , x
+
 	txa
 	clc
 	adc #$10
 	tax
-	cpx #$40
+	cpx #$40							;iterate over all players
 	bne @loop
 
-	lda key_state
+	lda key_state						;set the winner player higher so it stands on the pedestal
 	sec
 	sbc #$01
 	asl
